@@ -1045,12 +1045,12 @@ LevelSettings levelSettings(int level) {
   static const LevelSettings LEVELS[NUM_LEVELS] = {
       {1, 0, 2000, 250, 45, false, false},      // 1: just knows the rules, grabs pieces now and then
       {1, 0, 2000, 150, 25, true, false},       // 2: takes free pieces, still blunders a lot
-      {2, 0, 3000, 100, 12, true, true},        // 3: sees simple threats
-      {2, 30000, 3000, 50, 5, true, true},      // 4: avoids most one-move blunders
-      {3, 60000, 4000, 30, 2, true, true},      // 5: club beginner
-      {4, 150000, 6000, 15, 0, true, true},     // 6: solid hobby player
-      {6, 400000, 10000, 0, 0, true, true},     // 7: strong hobby player
-      {24, 1200000, 20000, 0, 0, true, true},   // 8: as strong as the ESP32 allows in ~20 s
+      {1, 0, 2000, 80, 12, true, true},         // 3: takes free pieces, some sense of good squares
+      {2, 0, 3000, 80, 8, true, true},          // 4: sees simple threats
+      {2, 0, 3000, 30, 2, true, true},          // 5: avoids most one-move blunders
+      {3, 80000, 5000, 15, 0, true, true},      // 6: club beginner
+      {5, 300000, 8000, 0, 0, true, true},      // 7: hobby player
+      {24, 1200000, 15000, 0, 0, true, true},   // 8: as strong as the ESP32 allows in ~15 s
   };
   return LEVELS[level - 1];
 }
