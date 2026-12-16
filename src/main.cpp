@@ -487,50 +487,116 @@ void initializeSelectedMode(GameMode mode) {
   }
 }
 
-void handleBotConfigSelection() {
-  webLog.println("====== Bot Configuration Selection ======");
+// Waits until a piece is placed on one of the given squares (empty -> occupied) and returns its index
+static int waitForSquareSelection(const int squares[][2], int count) {
+  bool prev[64] = {};
+  boardDriver.readSensors();
+  for (int i = 0; i < count; i++)
+    prev[i] = boardDriver.getSensorState(squares[i][0], squares[i][1]);
+  while (true) {
+    delay(SENSOR_READ_DELAY_MS);
+    boardDriver.readSensors();
+    for (int i = 0; i < count; i++) {
+      bool curr = boardDriver.getSensorState(squares[i][0], squares[i][1]);
+      if (!prev[i] && curr) return i;
+      prev[i] = curr;
+    }
+  }
+}
+
+// Offline bot: ranks 6 and 3, files a..h = level 1..8
+static void selectOfflineLevel() {
   webLog.println("Offline bot, choose color and level with one piece:");
   webLog.println("- Rank 6: you play White (bot is Black)");
   webLog.println("- Rank 3: you play Black (bot is White)");
   webLog.println("- Files a..h: level 1 (easiest, green) .. level 8 (strongest, purple)");
   webLog.println("Example: piece on c6 = you play White against level 3");
-  webLog.println("(Stockfish online can be chosen in the WebUI)");
 
+  int squares[2 * LocalEngine::NUM_LEVELS][2];
   boardDriver.acquireLEDs();
+  boardDriver.clearAllLEDs(false);
   for (int col = 0; col < LocalEngine::NUM_LEVELS; col++) {
+    squares[col][0] = 2;
+    squares[col][1] = col;
+    squares[LocalEngine::NUM_LEVELS + col][0] = 5;
+    squares[LocalEngine::NUM_LEVELS + col][1] = col;
     boardDriver.setSquareLED(2, col, LEVEL_COLORS[col]);
     boardDriver.setSquareLED(5, col, LEVEL_COLORS[col]);
   }
   boardDriver.showLEDs();
   boardDriver.releaseLEDs();
 
-  webLog.println("Waiting for bot configuration selection...");
+  int sel = waitForSquareSelection(squares, 2 * LocalEngine::NUM_LEVELS);
+  int row = squares[sel][0], col = squares[sel][1];
+  botConfig.playerIsWhite = (row == 2);
+  botConfig.localLevel = (uint8_t)(col + 1);
+  webLog.printf("Configuration: Play as %s against the offline bot, %s\n", botConfig.playerIsWhite ? "White" : "Black", LocalEngine::levelName(botConfig.localLevel));
+  boardDriver.clearAllLEDs();
+  boardDriver.blinkSquare(row, col, LEVEL_COLORS[col], 2);
+}
 
-  bool prevState[2][8] = {};
-  bool firstLoop = true;
-
-  while (true) {
-    boardDriver.readSensors();
-
-    for (int rowIdx = 0; rowIdx < 2; ++rowIdx) {
-      int row = (rowIdx == 0) ? 2 : 5;
-      for (int col = 0; col < LocalEngine::NUM_LEVELS; ++col) {
-        bool curr = boardDriver.getSensorState(row, col);
-        // Only accept selection if square was previously empty and is now occupied
-        if (!firstLoop && !prevState[rowIdx][col] && curr) {
-          botConfig.playerIsWhite = (row == 2);
-          botConfig.localLevel = (uint8_t)(col + 1);
-          webLog.printf("Configuration: Play as %s against the offline bot, %s\n", botConfig.playerIsWhite ? "White" : "Black", LocalEngine::levelName(botConfig.localLevel));
-          // Confirm the choice briefly on the selected square
-          boardDriver.clearAllLEDs();
-          boardDriver.blinkSquare(row, col, LEVEL_COLORS[col], 2);
-          return;
-        }
-        prevState[rowIdx][col] = curr;
-      }
-    }
-
-    firstLoop = false;
-    delay(SENSOR_READ_DELAY_MS);
+void handleBotConfigSelection() {
+  webLog.println("====== Bot Configuration Selection ======");
+  // Offer Stockfish only if a real test request succeeds (catches no WiFi, no internet and Stockfish being down)
+  bool stockfishAvailable = false;
+  if (wifiManager.isOnline()) {
+    webLog.println("Checking Stockfish online...");
+    std::atomic<bool>* stopAnimation = boardDriver.startThinkingAnimation();
+    stockfishAvailable = ChessBot::isStockfishReachable();
+    if (stopAnimation) stopAnimation->store(true);
+  } else {
+    webLog.println("No WiFi connection");
   }
+  if (!stockfishAvailable) {
+    webLog.println("Stockfish not available: only the offline bot is offered");
+    selectOfflineLevel();
+    return;
+  }
+
+  // Online: the original four Stockfish levels plus a separate square that leads to the offline bot
+  webLog.println("Stockfish online, choose color and difficulty with one piece:");
+  webLog.println("- Rank 6: you play White (bot is Black), Rank 3: you play Black (bot is White)");
+  webLog.println("- File b: Easy (green), d: Medium (yellow), f: Hard (red), h: Expert (purple)");
+  webLog.println("- White square d4: offline bot with 8 levels (for beginners)");
+
+  static const int STOCKFISH_COLS[4] = {1, 3, 5, 7};
+  static const LedRGB STOCKFISH_COLORS[4] = {LedColors::Green, LedColors::Yellow, LedColors::Red, LedColors::Purple};
+  constexpr int OFFLINE_ROW = 4, OFFLINE_COL = 3; // d4
+  int squares[9][2];
+  boardDriver.acquireLEDs();
+  boardDriver.clearAllLEDs(false);
+  for (int i = 0; i < 4; i++) {
+    squares[i][0] = 2;
+    squares[i][1] = STOCKFISH_COLS[i];
+    squares[4 + i][0] = 5;
+    squares[4 + i][1] = STOCKFISH_COLS[i];
+    boardDriver.setSquareLED(2, STOCKFISH_COLS[i], STOCKFISH_COLORS[i]);
+    boardDriver.setSquareLED(5, STOCKFISH_COLS[i], STOCKFISH_COLORS[i]);
+  }
+  squares[8][0] = OFFLINE_ROW;
+  squares[8][1] = OFFLINE_COL;
+  boardDriver.setSquareLED(OFFLINE_ROW, OFFLINE_COL, LedColors::White);
+  boardDriver.showLEDs();
+  boardDriver.releaseLEDs();
+
+  int sel = waitForSquareSelection(squares, 9);
+  if (sel == 8) {
+    webLog.println("Offline bot selected");
+    boardDriver.clearAllLEDs();
+    selectOfflineLevel();
+    return;
+  }
+  int row = squares[sel][0], idx = sel % 4;
+  botConfig.playerIsWhite = (row == 2);
+  botConfig.localLevel = 0;
+  static const char* NAMES[4] = {"Easy", "Medium", "Hard", "Expert"};
+  switch (idx) {
+    case 0: botConfig.stockfishSettings = StockfishSettings::easy(); break;
+    case 1: botConfig.stockfishSettings = StockfishSettings::medium(); break;
+    case 2: botConfig.stockfishSettings = StockfishSettings::hard(); break;
+    default: botConfig.stockfishSettings = StockfishSettings::expert(); break;
+  }
+  webLog.printf("Configuration: Play as %s against Stockfish online, %s difficulty\n", botConfig.playerIsWhite ? "White" : "Black", NAMES[idx]);
+  boardDriver.clearAllLEDs();
+  boardDriver.blinkSquare(row, STOCKFISH_COLS[idx], STOCKFISH_COLORS[idx], 2);
 }

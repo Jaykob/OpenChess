@@ -3,10 +3,12 @@
 > [!NOTE]
 > **Fork with offline bot & kids levels** – based on [joojoooo/OpenChess](https://github.com/joojoooo/OpenChess).
 > - **Offline bot** running directly on the ESP32: no internet needed, 8 levels from *plays almost randomly* (for young beginners) to *strong hobby player*
-> - **Choose the level on the board**: in bot mode, place a piece on rank 6 (you play White) or rank 3 (you play Black), files a–h = level 1–8 (green → purple)
+> - **Choose the bot on the board**: rank 6 = you play White, rank 3 = you play Black
+>   - online: the original 4 Stockfish levels (files b/d/f/h) plus a white square on d4 that leads to the offline bot
+>   - offline (or after d4): files a–h = offline level 1–8 (green → purple)
 > - **Configurable move hints**: all legal moves / only the lifted piece / off – in the WebUI or on the board (square a4 in the game selection screen)
 > - Red square when a piece is put down on an illegal square
-> - Stockfish online still available in the WebUI; if the internet is unreachable the offline engine takes over
+> - Stockfish is only offered after a successful test request; if it fails during a game, the offline engine takes over at a matching level (Easy → 6, Medium → 7, Hard/Expert → 8)
 > - OTA updates come from this fork's releases ([Web Flasher](https://jaykob.github.io/OpenChess/flash.html))
 
 OpenChess is a smart chessboard, it can show legal moves, plays against you using Stockfish or let you play online games on your physical board.

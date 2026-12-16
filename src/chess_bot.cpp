@@ -25,8 +25,8 @@ void ChessBot::begin() {
   webLog.println("====================================");
   if (!botConfig.localLevel && !wifiManager->ensureConnected()) {
     // No internet: play offline at full strength instead of refusing to start
-    webLog.println("No WiFi connection for Stockfish. Using the offline engine at maximum level instead.");
-    botConfig.localLevel = LocalEngine::NUM_LEVELS;
+    botConfig.localLevel = offlineLevelForStockfishDepth(botConfig.stockfishSettings.depth);
+    webLog.printf("No WiFi connection for Stockfish. The offline engine plays instead (%s).\n", LocalEngine::levelName(botConfig.localLevel));
   }
   initializeBoard();
   if (moveHistory->hasLiveGame()) {
@@ -111,6 +111,34 @@ String ChessBot::makeStockfishRequest(const String& fen) {
 
   webLog.println("All API request attempts failed");
   return "";
+}
+
+bool ChessBot::isStockfishReachable(unsigned long timeoutMs) {
+  unsigned long start = millis();
+  WiFiSSLClient client;
+  client.setInsecure();
+  if (!client.connect(STOCKFISH_API_URL, STOCKFISH_API_PORT, (int32_t)timeoutMs)) {
+    webLog.println("Stockfish check: connection failed");
+    return false;
+  }
+  String path = StockfishAPI::buildRequestURL("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", 5);
+  client.println("GET " + path + " HTTP/1.1");
+  client.println("Host: " STOCKFISH_API_URL);
+  client.println("Connection: close");
+  client.println();
+  String response;
+  while (client.connected() && millis() - start < timeoutMs) {
+    if (client.available()) {
+      response = client.readString();
+      break;
+    }
+    delay(10);
+  }
+  client.stop();
+  StockfishResponse parsed;
+  bool ok = response.length() > 0 && StockfishAPI::parseResponse(response, parsed) && parsed.bestMove.length() >= 4;
+  webLog.printf("Stockfish check: %s (%lu ms)\n", ok ? "available" : "no valid answer", millis() - start);
+  return ok;
 }
 
 bool ChessBot::parseStockfishResponse(const String& response, String& bestMove, float& evaluation) {
@@ -206,8 +234,9 @@ void ChessBot::makeBotMove() {
     String response = makeStockfishRequest(currentFEN());
     haveMove = parseStockfishResponse(response, bestMove, currentEvaluation);
     if (!haveMove) {
-      webLog.println("Stockfish unavailable, the offline engine (maximum level) plays this move");
-      haveMove = computeLocalMove(LocalEngine::NUM_LEVELS, bestMove, currentEvaluation);
+      int fallbackLevel = offlineLevelForStockfishDepth(botConfig.stockfishSettings.depth);
+      webLog.printf("Stockfish unavailable, the offline engine (%s) plays this move\n", LocalEngine::levelName(fallbackLevel));
+      haveMove = computeLocalMove(fallbackLevel, bestMove, currentEvaluation);
     }
   }
   if (stopAnimation) stopAnimation->store(true);

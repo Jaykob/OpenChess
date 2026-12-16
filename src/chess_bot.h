@@ -38,6 +38,10 @@ class ChessBot : public ChessGame {
 
   // Get current evaluation
   float getEvaluation() const { return currentEvaluation; }
+
+  // Sends a real test request to the Stockfish API. True only if a valid best move came back in time,
+  // so it catches missing WiFi, missing internet and an unavailable Stockfish server.
+  static bool isStockfishReachable(unsigned long timeoutMs = 6000);
 };
 
 #endif // CHESS_BOT_H

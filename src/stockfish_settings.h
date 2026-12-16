@@ -25,6 +25,14 @@ struct BotConfig {
   uint8_t localLevel; // 0 = Stockfish online, 1..LocalEngine::NUM_LEVELS = offline engine on the ESP32
 };
 
+// Offline engine level used when Stockfish is unreachable. Even Stockfish at depth 5 plays without
+// deliberate mistakes, so it maps to the upper offline levels.
+inline uint8_t offlineLevelForStockfishDepth(int depth) {
+  if (depth <= 5) return 6; // Easy
+  if (depth <= 8) return 7; // Medium
+  return 8;                 // Hard, Expert
+}
+
 // Saved games store the bot difficulty in one byte: Stockfish depth (<100) or 100 + offline level
 static constexpr uint8_t LOCAL_LEVEL_HISTORY_OFFSET = 100;
 inline uint8_t botHistoryCode(const BotConfig& cfg) {

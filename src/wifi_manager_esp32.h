@@ -233,6 +233,8 @@ class WiFiManagerESP32 {
   void clearPromotion();
   // Check if WiFi is connected (re-attempts if not)
   bool ensureConnected();
+  // Connected to a WiFi network right now (no reconnect attempt)
+  bool isOnline() const { return !wifiRadioDisabled && WiFi.status() == WL_CONNECTED; }
   // Processes deferred WiFi actions (called by pendingWiFiBackgroundTask)
   void checkPendingWiFi();
 };
