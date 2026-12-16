@@ -1,6 +1,8 @@
 #ifndef STOCKFISH_SETTINGS_H
 #define STOCKFISH_SETTINGS_H
 
+#include <stdint.h>
+
 // Stockfish Engine Settings
 struct StockfishSettings {
   int depth;      // Search depth (5-15, higher = stronger but slower)
@@ -20,6 +22,21 @@ struct StockfishSettings {
 struct BotConfig {
   StockfishSettings stockfishSettings;
   bool playerIsWhite;
+  uint8_t localLevel; // 0 = Stockfish online, 1..LocalEngine::NUM_LEVELS = offline engine on the ESP32
 };
+
+// Saved games store the bot difficulty in one byte: Stockfish depth (<100) or 100 + offline level
+static constexpr uint8_t LOCAL_LEVEL_HISTORY_OFFSET = 100;
+inline uint8_t botHistoryCode(const BotConfig& cfg) {
+  return cfg.localLevel ? (uint8_t)(LOCAL_LEVEL_HISTORY_OFFSET + cfg.localLevel) : (uint8_t)cfg.stockfishSettings.depth;
+}
+inline void applyBotHistoryCode(BotConfig& cfg, uint8_t code) {
+  if (code > LOCAL_LEVEL_HISTORY_OFFSET) {
+    cfg.localLevel = code - LOCAL_LEVEL_HISTORY_OFFSET;
+  } else {
+    cfg.localLevel = 0;
+    cfg.stockfishSettings = StockfishSettings(code);
+  }
+}
 
 #endif // STOCKFISH_SETTINGS_H

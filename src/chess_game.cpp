@@ -228,11 +228,13 @@ bool ChessGame::tryPlayerMove(char playerColor, int& fromRow, int& fromCol, int&
       int moves[28][2];
       chessEngine->getPossibleMoves(board, row, col, moveCount, moves);
 
-      // Light up current square and possible move squares
-      boardDriver->setSquareLED(row, col, LedColors::Cyan);
+      // Move hints (configurable): light up the lifted piece's square and, in full mode, all legal targets
+      const uint8_t hintMode = boardDriver->getHintMode();
+      if (hintMode >= BoardDriver::HINTS_SOURCE)
+        boardDriver->setSquareLED(row, col, LedColors::Cyan);
 
       // Highlight possible move squares (different colors for empty vs capture)
-      for (int i = 0; i < moveCount; i++) {
+      for (int i = 0; hintMode == BoardDriver::HINTS_FULL && i < moveCount; i++) {
         int r = moves[i][0];
         int c = moves[i][1];
 
@@ -246,6 +248,22 @@ bool ChessGame::tryPlayerMove(char playerColor, int& fromRow, int& fromCol, int&
         }
       }
       boardDriver->showLEDs();
+
+      // Squares lit red because of an illegal action: the lifted piece was put down on an illegal square, or an
+      // opponent piece that can't be captured was removed. Cleared as soon as the action is undone.
+      bool illegalShown[8][8] = {};
+      // Pawns that may be captured en passant are removed from a square that is not the move's target square
+      bool epVictim[8][8] = {};
+      for (int i = 0; i < moveCount; i++)
+        if (ChessUtils::isEnPassantMove(row, col, moves[i][0], moves[i][1], piece, board[moves[i][0]][moves[i][1]]))
+          epVictim[ChessUtils::getEnPassantCapturedPawnRow(moves[i][0], piece)][moves[i][1]] = true;
+      auto showIllegal = [&](int r, int c, bool illegalNow) {
+        if (illegalNow == illegalShown[r][c]) return;
+        illegalShown[r][c] = illegalNow;
+        if (illegalNow) webLog.printf("Illegal action on %c%d\n", (char)('a' + c), 8 - r);
+        boardDriver->setSquareLED(r, c, illegalNow ? LedColors::Red : LedColors::Off);
+        boardDriver->showLEDs();
+      };
 
       // Wait for piece placement - handle both normal moves and captures
       int targetRow = -1, targetCol = -1;
@@ -283,9 +301,14 @@ bool ChessGame::tryPlayerMove(char playerColor, int& fromRow, int& fromCol, int&
                 break;
               }
 
-            // If not a legal move, no need to check further
-            if (!isLegalMove)
+            // Not a legal move: light the square red while the illegal action lasts
+            if (!isLegalMove) {
+              if (board[r2][c2] == ' ')
+                showIllegal(r2, c2, boardDriver->getSensorState(r2, c2)); // piece put down on an illegal square
+              else if (ChessUtils::getPieceColor(board[r2][c2]) != playerColor && !epVictim[r2][c2])
+                showIllegal(r2, c2, !boardDriver->getSensorState(r2, c2)); // opponent piece removed that can't be captured
               continue;
+            }
 
             // For capture moves: detect when the target square is empty (captured piece removed)
             // This works whether the piece was just removed or was already removed before pickup

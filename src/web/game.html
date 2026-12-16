@@ -45,10 +45,22 @@
             <div class="form-group">
                 <label for="botDifficulty">Difficulty:</label>
                 <select id="botDifficulty">
-                    <option value="1">Easy (Depth 5, Fast)</option>
-                    <option value="2" selected>Medium (Depth 8, Balanced)</option>
-                    <option value="3">Hard (Depth 11, Slow)</option>
-                    <option value="4">Expert (Depth 15, Very Slow)</option>
+                    <optgroup label="Offline bot (runs on the board, no internet needed)">
+                        <option value="L1">Level 1 - Beginner (plays almost randomly)</option>
+                        <option value="L2">Level 2 - Takes free pieces</option>
+                        <option value="L3" selected>Level 3 - Sees simple threats</option>
+                        <option value="L4">Level 4 - Rarely blunders</option>
+                        <option value="L5">Level 5 - Club beginner</option>
+                        <option value="L6">Level 6 - Hobby player</option>
+                        <option value="L7">Level 7 - Strong hobby player</option>
+                        <option value="L8">Level 8 - Maximum (thinks up to 15 s)</option>
+                    </optgroup>
+                    <optgroup label="Stockfish online (needs internet)">
+                        <option value="S1">Easy (Depth 5, Fast)</option>
+                        <option value="S2">Medium (Depth 8, Balanced)</option>
+                        <option value="S3">Hard (Depth 11, Slow)</option>
+                        <option value="S4">Expert (Depth 15, Very Slow)</option>
+                    </optgroup>
                 </select>
             </div>
             <button onclick="selectGame(2)" class="button" style="background-color: #4CAF50;"> Start Game </button>
@@ -69,8 +81,11 @@
         function selectGame(mode) {
             if (mode === 1 || mode === 2 || mode === 3 || mode === 4) {
                 requestBody = 'gamemode=' + mode;
-                if (mode === 2)
-                    requestBody += '&playerColor=' + document.getElementById('botPlayerColor').value + '&difficulty=' + document.getElementById('botDifficulty').value;
+                if (mode === 2) {
+                    const choice = document.getElementById('botDifficulty').value;
+                    requestBody += '&playerColor=' + document.getElementById('botPlayerColor').value;
+                    requestBody += (choice[0] === 'L' ? '&level=' : '&difficulty=') + choice.substring(1);
+                }
                 fetch('./gameselect', {
                     method: 'POST',
                     headers: {

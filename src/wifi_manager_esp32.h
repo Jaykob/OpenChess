@@ -82,7 +82,7 @@ class WiFiManagerESP32 {
   ScannedNetwork* scanResults;
   int scanResultCount;
 
-  BotConfig botConfig = {StockfishSettings::medium(), true};
+  BotConfig botConfig = {StockfishSettings::medium(), true, 3};
 
   MoveHistory* moveHistory;
   BoardDriver* boardDriver;

@@ -365,8 +365,13 @@
         const FEN_MARKER = 0xFFFF;
 
         const RESULT_NAMES = ['In Progress', 'Checkmate', 'Stalemate', 'Draw (50-move)', 'Draw (3-fold)', 'Draw (agreement)', 'Draw (insufficient material)', 'Resignation'];
-        const MODE_NAMES = { 1: 'Human vs Human', 2: 'vs Stockfish' };
+        const MODE_NAMES = { 1: 'Human vs Human', 2: 'vs Bot' };
         const DEPTH_NAMES = { 5: 'Easy', 8: 'Medium', 11: 'Hard', 15: 'Expert' };
+        // Saved bot difficulty: Stockfish depth, or 100 + level for the offline engine
+        function botName(code) {
+            if (code > 100) return 'Offline Bot (Level ' + (code - 100) + ')';
+            return 'Stockfish (' + (DEPTH_NAMES[code] || 'D' + code) + ')';
+        }
 
         function promoCodeToChar(code) {
             switch (code) {
@@ -831,7 +836,7 @@
 
                         let subtitle = MODE_NAMES[game.mode] || 'Game';
                         if (game.mode === 2) {
-                            subtitle = 'vs Stockfish (' + (DEPTH_NAMES[game.botDepth] || 'D' + game.botDepth) + ')';
+                            subtitle = 'vs ' + botName(game.botDepth);
                         }
 
                         const card = $('<div class=\"game-card\" data-id=\"' + game.id + '\"></div>');
@@ -959,9 +964,8 @@
         // Helper: format opponent/mode text from game metadata
         function formatOpponent(meta) {
             if (meta.mode === 2) {
-                const diff = DEPTH_NAMES[meta.botDepth] || ('Depth ' + meta.botDepth);
                 const color = meta.playerColor === 'w' ? 'White' : 'Black';
-                return 'vs Stockfish (' + diff + ') as ' + color;
+                return 'vs ' + botName(meta.botDepth) + ' as ' + color;
             }
             return MODE_NAMES[meta.mode] || ('Mode ' + meta.mode);
         }

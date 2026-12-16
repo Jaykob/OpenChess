@@ -19,7 +19,10 @@ class ChessBot : public ChessGame {
   String makeStockfishRequest(const String& fen);
   bool parseStockfishResponse(const String& response, String& bestMove, float& evaluation);
 
-  // Game flow (Stockfish-specific)
+  // Offline engine running on the ESP32 (used for localLevel > 0 and as fallback when Stockfish is unreachable)
+  bool computeLocalMove(int level, String& bestMove, float& evaluation);
+
+  // Game flow
   void makeBotMove();
 
  protected:

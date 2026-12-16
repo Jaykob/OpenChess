@@ -36,7 +36,7 @@ static constexpr int DefaultRowColToLEDindexMap[NUM_ROWS][NUM_COLS] = {
     {63, 62, 61, 60, 59, 58, 57, 56},
 };
 
-BoardDriver::BoardDriver() : strip(nullptr), lastEnabledCol(-2), brightness(BRIGHTNESS), dimMultiplier(70), swapAxes(0), hwConfig(HardwareConfig::defaults()), calibrating(false), calibrated(false) {
+BoardDriver::BoardDriver() : strip(nullptr), lastEnabledCol(-2), brightness(BRIGHTNESS), dimMultiplier(70), hintMode(HINTS_FULL), swapAxes(0), hwConfig(HardwareConfig::defaults()), calibrating(false), calibrated(false) {
   for (int i = 0; i < NUM_ROWS; i++)
     toLogicalRow[i] = i;
   for (int i = 0; i < NUM_COLS; i++)
@@ -1102,8 +1102,10 @@ void BoardDriver::loadLedSettings() {
   prefs.begin("ledSettings", false);
   brightness = prefs.getUChar("brightness", BRIGHTNESS);
   dimMultiplier = prefs.getUChar("dimMult", 70);
+  hintMode = prefs.getUChar("hints", HINTS_FULL);
+  if (hintMode > HINTS_FULL) hintMode = HINTS_FULL;
   prefs.end();
-  webLog.printf("LED settings loaded: brightness=%d, dimMultiplier=%d\n", brightness, dimMultiplier);
+  webLog.printf("LED settings loaded: brightness=%d, dimMultiplier=%d, hints=%d\n", brightness, dimMultiplier, hintMode);
 }
 
 void BoardDriver::saveLedSettings() {
@@ -1115,8 +1117,9 @@ void BoardDriver::saveLedSettings() {
   prefs.begin("ledSettings", false);
   prefs.putUChar("brightness", brightness);
   prefs.putUChar("dimMult", dimMultiplier);
+  prefs.putUChar("hints", hintMode);
   prefs.end();
-  webLog.printf("LED settings saved: brightness=%d, dimMultiplier=%d\n", brightness, dimMultiplier);
+  webLog.printf("LED settings saved: brightness=%d, dimMultiplier=%d, hints=%d\n", brightness, dimMultiplier, hintMode);
 }
 
 void BoardDriver::triggerCalibration() {

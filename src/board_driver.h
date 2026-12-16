@@ -158,6 +158,7 @@ class BoardDriver {
   // LED settings (persisted in NVS)
   uint8_t brightness;                       // Global brightness 0-255
   uint8_t dimMultiplier;                    // Dark square dim factor 0-100 (stored as percentage)
+  uint8_t hintMode;                         // Move hints shown when lifting a piece (HintMode, persisted in NVS)
   LedRGB currentColors[NUM_ROWS][NUM_COLS]; // Track current colors for dim multiplier updates
 
   // Runtime hardware pin configuration (persisted in NVS)
@@ -224,6 +225,10 @@ class BoardDriver {
   // Board settings
   uint8_t getBrightness() const { return brightness; }
   uint8_t getDimMultiplier() const { return dimMultiplier; }
+  // Move hints: 0 = off, 1 = only the lifted piece's square, 2 = full (all legal target squares)
+  enum HintMode : uint8_t { HINTS_OFF = 0, HINTS_SOURCE = 1, HINTS_FULL = 2 };
+  uint8_t getHintMode() const { return hintMode; }
+  void setHintMode(uint8_t mode) { hintMode = mode > HINTS_FULL ? HINTS_FULL : mode; }
   void setBrightness(uint8_t value);
   void setDimMultiplier(uint8_t value);
   void saveLedSettings();

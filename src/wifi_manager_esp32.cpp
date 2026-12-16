@@ -1,4 +1,5 @@
 #include "wifi_manager_esp32.h"
+#include "local_engine.h"
 #include "chess_lichess.h"
 #include "chess_utils.h"
 #include "move_history.h"
@@ -358,7 +359,18 @@ void WiFiManagerESP32::handleGameSelection(AsyncWebServerRequest* request) {
   gameMode = String(mode);
   // If bot game mode, also handle bot config
   if (mode == 2) {
-    if (request->hasArg("difficulty") && request->hasArg("playerColor")) {
+    if (request->hasArg("level") && request->hasArg("playerColor")) {
+      // Offline engine on the ESP32
+      int level = request->arg("level").toInt();
+      if (level < 1 || level > LocalEngine::NUM_LEVELS) {
+        request->send(400, "text/plain", "Invalid level");
+        return;
+      }
+      botConfig.localLevel = (uint8_t)level;
+      botConfig.playerIsWhite = request->arg("playerColor") == "white";
+      webLog.printf("Bot configuration received: offline %s, Player is %s\n", LocalEngine::levelName(level), botConfig.playerIsWhite ? "White" : "Black");
+    } else if (request->hasArg("difficulty") && request->hasArg("playerColor")) {
+      botConfig.localLevel = 0;
       switch (request->arg("difficulty").toInt()) {
         case 1:
           botConfig.stockfishSettings = StockfishSettings::easy();
@@ -445,6 +457,7 @@ String WiFiManagerESP32::getBoardSettingsJSON() {
   JsonDocument doc;
   doc["brightness"] = boardDriver->getBrightness();
   doc["dimMultiplier"] = boardDriver->getDimMultiplier();
+  doc["hintMode"] = boardDriver->getHintMode();
   String output;
   serializeJson(doc, output);
   return output;
@@ -465,6 +478,14 @@ void WiFiManagerESP32::handleBoardSettings(AsyncWebServerRequest* request) {
     int dimMult = request->arg("dimMultiplier").toInt();
     if (dimMult >= 0 && dimMult <= 100) {
       boardDriver->setDimMultiplier((uint8_t)dimMult);
+      changed = true;
+    }
+  }
+
+  if (request->hasArg("hintMode")) {
+    int hintMode = request->arg("hintMode").toInt();
+    if (hintMode >= BoardDriver::HINTS_OFF && hintMode <= BoardDriver::HINTS_FULL) {
+      boardDriver->setHintMode((uint8_t)hintMode);
       changed = true;
     }
   }

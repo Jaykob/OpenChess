@@ -1,11 +1,16 @@
 #include "chess_bot.h"
 #include "chess_utils.h"
 #include "led_colors.h"
+#include "local_engine.h"
 #include "move_history.h"
 #include "stockfish_api.h"
 #include "web_logger.h"
 #include "wifi_manager_esp32.h"
 #include <Arduino.h>
+#include <atomic>
+#include <new>
+#include <esp_heap_caps.h>
+#include <esp_system.h>
 
 ChessBot::ChessBot(BoardDriver* bd, ChessEngine* ce, WiFiManagerESP32* wm, MoveHistory* mh, BotConfig cfg) : ChessGame(bd, ce, wm, mh), botConfig(cfg), currentEvaluation(0.0) {}
 
@@ -13,26 +18,27 @@ void ChessBot::begin() {
   webLog.println("=== Starting Chess Bot Mode ===");
   webLog.printf("Player plays: %s\n", botConfig.playerIsWhite ? "White" : "Black");
   webLog.printf("Bot plays: %s\n", botConfig.playerIsWhite ? "Black" : "White");
-  webLog.printf("Bot Difficulty: Depth %d, Timeout %dms\n", botConfig.stockfishSettings.depth, botConfig.stockfishSettings.timeoutMs);
+  if (botConfig.localLevel)
+    webLog.printf("Bot Difficulty: offline engine, %s\n", LocalEngine::levelName(botConfig.localLevel));
+  else
+    webLog.printf("Bot Difficulty: Stockfish online, Depth %d, Timeout %dms\n", botConfig.stockfishSettings.depth, botConfig.stockfishSettings.timeoutMs);
   webLog.println("====================================");
-  if (wifiManager->ensureConnected()) {
-    initializeBoard();
-    if (moveHistory->hasLiveGame()) {
-      if (!resumeLiveGameIfBoardMatches()) {
-        gameOver = true;
-        return;
-      }
-    } else {
-      moveHistory->startGame(GAME_MODE_BOT, botConfig.playerIsWhite ? 'w' : 'b', (uint8_t)botConfig.stockfishSettings.depth);
-      moveHistory->addFen(currentFEN());
-    }
-    waitForBoardSetup(board);
-  } else {
-    webLog.println("Failed to connect to WiFi. Bot mode unavailable.");
-    boardDriver->flashBoardAnimation(LedColors::Red);
-    gameOver = true;
-    return;
+  if (!botConfig.localLevel && !wifiManager->ensureConnected()) {
+    // No internet: play offline at full strength instead of refusing to start
+    webLog.println("No WiFi connection for Stockfish. Using the offline engine at maximum level instead.");
+    botConfig.localLevel = LocalEngine::NUM_LEVELS;
   }
+  initializeBoard();
+  if (moveHistory->hasLiveGame()) {
+    if (!resumeLiveGameIfBoardMatches()) {
+      gameOver = true;
+      return;
+    }
+  } else {
+    moveHistory->startGame(GAME_MODE_BOT, botConfig.playerIsWhite ? 'w' : 'b', botHistoryCode(botConfig));
+    moveHistory->addFen(currentFEN());
+  }
+  waitForBoardSetup(board);
 }
 
 void ChessBot::update() {
@@ -125,20 +131,94 @@ bool ChessBot::parseStockfishResponse(const String& response, String& bestMove, 
   return true;
 }
 
+namespace {
+struct LocalSearchJob {
+  String fen;
+  LocalEngine::LevelSettings settings;
+  uint32_t seed;
+  uint32_t ttEntries;
+  LocalEngine::Result result;
+  std::atomic<bool> done;
+};
+
+uint32_t engineMillis() { return millis(); }
+// Called every few thousand nodes: give other tasks on this core (web server, animations) a chance to run
+void engineYield() { vTaskDelay(1); }
+
+void localSearchTask(void* arg) {
+  LocalSearchJob* job = static_cast<LocalSearchJob*>(arg);
+  job->result = LocalEngine::findBestMove(job->fen.c_str(), job->settings, job->seed, engineMillis, engineYield, job->ttEntries);
+  job->done.store(true);
+  vTaskDelete(NULL);
+}
+
+constexpr uint32_t LOCAL_ENGINE_STACK = 24576;    // the search is recursive, give it plenty of stack
+constexpr unsigned long LOCAL_MIN_THINK_MS = 1200; // weak levels answer instantly, which feels odd on a physical board
+} // namespace
+
+bool ChessBot::computeLocalMove(int level, String& bestMove, float& evaluation) {
+  LocalSearchJob* job = new (std::nothrow) LocalSearchJob();
+  if (!job) {
+    webLog.println("Offline engine: out of memory");
+    return false;
+  }
+  job->fen = currentFEN();
+  job->settings = LocalEngine::levelSettings(level);
+  job->seed = esp_random();
+  job->done.store(false);
+  // Transposition table size depends on the free heap (the search itself needs ~41 KB, each entry 12 bytes)
+  size_t largestBlock = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+  job->ttEntries = largestBlock > 120000 ? 4096 : (largestBlock > 80000 ? 1024 : 0);
+  webLog.printf("Offline engine: %s, FEN %s (free block %u, TT %u)\n", LocalEngine::levelName(level), job->fen.c_str(), (unsigned)largestBlock, (unsigned)job->ttEntries);
+
+  unsigned long start = millis();
+  if (xTaskCreatePinnedToCore(localSearchTask, "localEngine", LOCAL_ENGINE_STACK, job, 1, NULL, 1) != pdPASS) {
+    webLog.println("Offline engine: failed to start search task");
+    delete job;
+    return false;
+  }
+  while (!job->done.load())
+    delay(10);
+  while (millis() - start < LOCAL_MIN_THINK_MS)
+    delay(10);
+
+  LocalEngine::Result res = job->result;
+  delete job;
+  if (!res.ok) {
+    webLog.println("Offline engine: no move found (out of memory or no legal move)");
+    return false;
+  }
+  bestMove = String(res.uci);
+  int cp = res.scoreCp;
+  evaluation = cp > 29000 ? 100.0f : (cp < -29000 ? -100.0f : cp / 100.0f);
+  webLog.printf("Offline engine: %s (depth %d, %u nodes, %u ms, eval %.2f)\n", res.uci, res.depth, (unsigned)res.nodes, (unsigned)res.timeMs, evaluation);
+  return true;
+}
+
 void ChessBot::makeBotMove() {
   webLog.println("=== BOT MOVE CALCULATION ===");
   std::atomic<bool>* stopAnimation = boardDriver->startThinkingAnimation();
   String bestMove;
-  String response = makeStockfishRequest(currentFEN());
+  bool haveMove = false;
+  if (botConfig.localLevel) {
+    haveMove = computeLocalMove(botConfig.localLevel, bestMove, currentEvaluation);
+  } else {
+    String response = makeStockfishRequest(currentFEN());
+    haveMove = parseStockfishResponse(response, bestMove, currentEvaluation);
+    if (!haveMove) {
+      webLog.println("Stockfish unavailable, the offline engine (maximum level) plays this move");
+      haveMove = computeLocalMove(LocalEngine::NUM_LEVELS, bestMove, currentEvaluation);
+    }
+  }
   if (stopAnimation) stopAnimation->store(true);
-  if (parseStockfishResponse(response, bestMove, currentEvaluation)) {
-    webLog.println("=== STOCKFISH EVALUATION ===");
+  if (haveMove) {
+    webLog.println("=== BOT EVALUATION ===");
     webLog.printf("%s advantage: %.2f pawns\n", currentEvaluation > 0 ? "White" : "Black", currentEvaluation);
 
     int fromRow, fromCol, toRow, toCol;
     char promotion;
     if (ChessUtils::parseUCIMove(bestMove, fromRow, fromCol, toRow, toCol, promotion)) {
-      webLog.printf("Stockfish UCI move: %s = (%d,%d) -> (%d,%d)%s%c\n", bestMove.c_str(), fromRow, fromCol, toRow, toCol, promotion == ' ' ? "" : " Promotion to: ", promotion);
+      webLog.printf("Bot UCI move: %s = (%d,%d) -> (%d,%d)%s%c\n", bestMove.c_str(), fromRow, fromCol, toRow, toCol, promotion == ' ' ? "" : " Promotion to: ", promotion);
       webLog.println("============================");
       // Verify the move is from the correct color piece
       char piece = board[fromRow][fromCol];
@@ -154,7 +234,7 @@ void ChessBot::makeBotMove() {
       }
       applyMove(fromRow, fromCol, toRow, toCol, (bestMove.length() >= 5) ? bestMove[4] : ' ', true);
     } else {
-      webLog.println("Failed to parse Stockfish UCI move: " + bestMove);
+      webLog.println("Failed to parse bot UCI move: " + bestMove);
     }
   }
 }

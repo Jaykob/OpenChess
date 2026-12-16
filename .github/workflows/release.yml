@@ -32,14 +32,7 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
-      - name: Install git-crypt
-        run: sudo apt-get update && sudo apt-get install -y git-crypt
-
-      - name: Unlock encrypted sources
-        run: |
-          printf '%s' "${{ secrets.GIT_CRYPT_KEY }}" | base64 -d > /tmp/git-crypt-key
-          git-crypt unlock /tmp/git-crypt-key
-          rm /tmp/git-crypt-key
+      # The closed-source Bluetooth emulation stays encrypted in this fork; the build disables it automatically.
 
       - name: Extract version from tag
         id: version
@@ -110,7 +103,7 @@ jobs:
             ## OpenChess ${{ github.ref_name }}
 
             ### Flash via Browser (ESP Web Tools)
-            Use the [OpenChess Web Installer](https://joojoooo.github.io/OpenChess/flash.html) to flash your ESP32 directly from the browser.
+            Use the [OpenChess Web Installer](https://jaykob.github.io/OpenChess/flash.html) to flash your ESP32 directly from the browser.
 
             ### Release Files
             | File | Description |

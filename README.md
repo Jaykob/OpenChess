@@ -1,4 +1,14 @@
 # OpenChess - Smart Chess Board [![Build & Release](https://github.com/joojoooo/OpenChess/actions/workflows/release.yml/badge.svg)](https://github.com/joojoooo/OpenChess/actions/workflows/release.yml)
+
+> [!NOTE]
+> **Fork with offline bot & kids levels** – based on [joojoooo/OpenChess](https://github.com/joojoooo/OpenChess).
+> - **Offline bot** running directly on the ESP32: no internet needed, 8 levels from *plays almost randomly* (for young beginners) to *strong hobby player*
+> - **Choose the level on the board**: in bot mode, place a piece on rank 6 (you play White) or rank 3 (you play Black), files a–h = level 1–8 (green → purple)
+> - **Configurable move hints**: all legal moves / only the lifted piece / off – in the WebUI or on the board (square a4 in the game selection screen)
+> - Red square when a piece is put down on an illegal square
+> - Stockfish online still available in the WebUI; if the internet is unreachable the offline engine takes over
+> - OTA updates come from this fork's releases ([Web Flasher](https://jaykob.github.io/OpenChess/flash.html))
+
 OpenChess is a smart chessboard, it can show legal moves, plays against you using Stockfish or let you play online games on your physical board.
 
 <p align="center"><img src="docs/BuildGuide/OpenChess - Plastic PCB (Bot config).webp" width="50%"></p>

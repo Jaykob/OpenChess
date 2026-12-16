@@ -10,6 +10,7 @@
 #include "chessconnect/chessconnect_service.h"
 #endif
 #include "led_colors.h"
+#include "local_engine.h"
 #include "move_history.h"
 #include "ota_updater.h"
 #include "sensor_test.h"
@@ -31,7 +32,8 @@ enum GameMode {
   MODE_CHESS_CONNECT = 5
 };
 
-BotConfig botConfig = {StockfishSettings::medium(), true};
+// Default: offline engine level 3 (no internet needed, beatable for beginners)
+BotConfig botConfig = {StockfishSettings::medium(), true, 3};
 LichessConfig lichessConfig = {""};
 
 BoardDriver boardDriver;
@@ -50,6 +52,19 @@ GameMode currentMode = MODE_SELECTION;
 bool modeInitialized = false;
 bool resumingGame = false;
 bool resetGameSelection = true;
+
+// Mode selection screen: square a4 cycles the move hint mode
+constexpr int HINT_TOGGLE_ROW = 4;
+constexpr int HINT_TOGGLE_COL = 0;
+LedRGB hintModeColor(uint8_t mode) {
+  if (mode == BoardDriver::HINTS_OFF) return LedColors::Red;
+  if (mode == BoardDriver::HINTS_SOURCE) return LedColors::Cyan;
+  return LedColors::White;
+}
+
+// Offline bot levels 1..8 on files a..h, from green (easy) to purple (strongest)
+constexpr LedRGB LEVEL_COLORS[LocalEngine::NUM_LEVELS] = {
+    {0, 255, 0}, {0, 255, 110}, {0, 190, 255}, {0, 60, 255}, {255, 200, 0}, {255, 100, 0}, {255, 0, 0}, {160, 0, 255}};
 
 void showGameSelection();
 void handleGameSelection();
@@ -97,7 +112,7 @@ bool resumeLiveGameFromFlash(bool requireBoardMatch) {
         webLog.printf("Checking Bot game for possible resume (player=%c, depth=%d)...\n", (char)resumePlayerColor, resumeBotDepth);
         nextMode = MODE_BOT;
         botConfig.playerIsWhite = (resumePlayerColor == 'w');
-        botConfig.stockfishSettings = StockfishSettings(resumeBotDepth);
+        applyBotHistoryCode(botConfig, resumeBotDepth);
         break;
       default:
         webLog.println("Unknown live game mode, discarding");
@@ -310,6 +325,8 @@ void showGameSelection() {
   boardDriver.setSquareLED(4, 3, LedColors::Yellow);
   // Position 4: Sensor Test (row 4, col 4) - Red
   boardDriver.setSquareLED(4, 4, LedColors::Red);
+  // Move hint toggle (a4): color shows the current hint mode
+  boardDriver.setSquareLED(HINT_TOGGLE_ROW, HINT_TOGGLE_COL, hintModeColor(boardDriver.getHintMode()));
   boardDriver.showLEDs();
   boardDriver.releaseLEDs();
   webLog.println("=============== Game Selection Mode ===============");
@@ -319,12 +336,14 @@ void showGameSelection() {
   webLog.println("  Yellow: Lichess (Play online games)");
   webLog.println("  Red:    Sensor Test");
   webLog.println("Place any chess piece on a LED to select that mode");
+  webLog.printf("Square a4 toggles move hints (red = off, cyan = lifted piece only, white = all legal moves), now: %d\n", boardDriver.getHintMode());
   webLog.println("===================================================");
 }
 
 void handleGameSelection() {
   boardDriver.readSensors();
-  bool currState[4] = {boardDriver.getSensorState(3, 3), boardDriver.getSensorState(3, 4), boardDriver.getSensorState(4, 3), boardDriver.getSensorState(4, 4)};
+  constexpr int NUM_SELECTORS = 5; // 4 game modes + hint toggle
+  bool currState[NUM_SELECTORS] = {boardDriver.getSensorState(3, 3), boardDriver.getSensorState(3, 4), boardDriver.getSensorState(4, 3), boardDriver.getSensorState(4, 4), boardDriver.getSensorState(HINT_TOGGLE_ROW, HINT_TOGGLE_COL)};
 
   struct SelectorState {
     int emptyCount;
@@ -332,17 +351,17 @@ void handleGameSelection() {
     bool readyForSelection;
   };
   const int DEBOUNCE_CYCLES = (DEBOUNCE_MS / SENSOR_READ_DELAY_MS) + 2;
-  static SelectorState selectorStates[4] = {};
+  static SelectorState selectorStates[NUM_SELECTORS] = {};
 
   if (resetGameSelection) {
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < NUM_SELECTORS; ++i) {
       selectorStates[i].emptyCount = 0;
       selectorStates[i].occupiedCount = 0;
       selectorStates[i].readyForSelection = false;
     }
     resetGameSelection = false;
   }
-  for (int i = 0; i < 4; ++i) {
+  for (int i = 0; i < NUM_SELECTORS; ++i) {
     if (!currState[i]) {
       if (selectorStates[i].emptyCount < DEBOUNCE_CYCLES)
         selectorStates[i].emptyCount++;
@@ -361,7 +380,7 @@ void handleGameSelection() {
   }
 
   // Check for valid rising edge (empty for DEBOUNCE_CYCLES, then occupied for DEBOUNCE_CYCLES)
-  for (int i = 0; i < 4; ++i) {
+  for (int i = 0; i < NUM_SELECTORS; ++i) {
     if (selectorStates[i].readyForSelection && selectorStates[i].occupiedCount >= DEBOUNCE_CYCLES) {
       switch (i) {
         case 0:
@@ -390,6 +409,23 @@ void handleGameSelection() {
           modeInitialized = false;
           boardDriver.clearAllLEDs();
           break;
+        case 4: {
+          // Cycle move hints: full -> lifted piece only -> off -> full
+          uint8_t mode = boardDriver.getHintMode();
+          mode = (mode == BoardDriver::HINTS_FULL) ? BoardDriver::HINTS_SOURCE : (mode == BoardDriver::HINTS_SOURCE ? BoardDriver::HINTS_OFF : BoardDriver::HINTS_FULL);
+          boardDriver.setHintMode(mode);
+          boardDriver.saveLedSettings();
+          webLog.printf("Move hints set to %d (0 = off, 1 = lifted piece only, 2 = all legal moves)\n", mode);
+          boardDriver.acquireLEDs();
+          boardDriver.setSquareLED(HINT_TOGGLE_ROW, HINT_TOGGLE_COL, hintModeColor(mode));
+          boardDriver.showLEDs();
+          boardDriver.releaseLEDs();
+          // Require lifting and placing the piece again for the next toggle
+          selectorStates[i].emptyCount = 0;
+          selectorStates[i].occupiedCount = 0;
+          selectorStates[i].readyForSelection = false;
+          continue; // stay in the selection screen
+        }
       }
       break;
     }
@@ -413,7 +449,10 @@ void initializeSelectedMode(GameMode mode) {
       chessMoves->begin();
       break;
     case MODE_BOT:
-      webLog.printf("Starting 'Chess Bot' (Depth: %d, Player is %s)...\n", botConfig.stockfishSettings.depth, botConfig.playerIsWhite ? "White" : "Black");
+      if (botConfig.localLevel)
+        webLog.printf("Starting 'Chess Bot' (offline %s, Player is %s)...\n", LocalEngine::levelName(botConfig.localLevel), botConfig.playerIsWhite ? "White" : "Black");
+      else
+        webLog.printf("Starting 'Chess Bot' (Stockfish depth: %d, Player is %s)...\n", botConfig.stockfishSettings.depth, botConfig.playerIsWhite ? "White" : "Black");
       if (chessBot != nullptr)
         delete chessBot;
       chessBot = new ChessBot(&boardDriver, &chessEngine, &wifiManager, &moveHistory, botConfig);
@@ -450,40 +489,24 @@ void initializeSelectedMode(GameMode mode) {
 
 void handleBotConfigSelection() {
   webLog.println("====== Bot Configuration Selection ======");
-  webLog.println("Select Bot Color:");
-  webLog.println("- Rank 6: Bot is Black");
-  webLog.println("- Rank 3: Bot is White");
-  webLog.println("Select Difficulty:");
-  webLog.println("- File B: Easy");
-  webLog.println("- File D: Medium");
-  webLog.println("- File F: Hard");
-  webLog.println("- File H: Expert");
-  webLog.println("Example: Place piece at Rank 3, File D = White Bot Medium");
+  webLog.println("Offline bot, choose color and level with one piece:");
+  webLog.println("- Rank 6: you play White (bot is Black)");
+  webLog.println("- Rank 3: you play Black (bot is White)");
+  webLog.println("- Files a..h: level 1 (easiest, green) .. level 8 (strongest, purple)");
+  webLog.println("Example: piece on c6 = you play White against level 3");
+  webLog.println("(Stockfish online can be chosen in the WebUI)");
 
   boardDriver.acquireLEDs();
-  // Easy (col 1) - Green
-  boardDriver.setSquareLED(2, 1, LedColors::Green);
-  boardDriver.setSquareLED(5, 1, LedColors::Green);
-
-  // Medium (col 3) - Orange/Gold
-  boardDriver.setSquareLED(2, 3, LedColors::Yellow);
-  boardDriver.setSquareLED(5, 3, LedColors::Yellow);
-
-  // Hard (col 5) - Red
-  boardDriver.setSquareLED(2, 5, LedColors::Red);
-  boardDriver.setSquareLED(5, 5, LedColors::Red);
-
-  // Expert (col 7) - Purple
-  boardDriver.setSquareLED(2, 7, LedColors::Purple);
-  boardDriver.setSquareLED(5, 7, LedColors::Purple);
-
+  for (int col = 0; col < LocalEngine::NUM_LEVELS; col++) {
+    boardDriver.setSquareLED(2, col, LEVEL_COLORS[col]);
+    boardDriver.setSquareLED(5, col, LEVEL_COLORS[col]);
+  }
   boardDriver.showLEDs();
   boardDriver.releaseLEDs();
 
-  // Wait for selection
   webLog.println("Waiting for bot configuration selection...");
 
-  static bool prevState[2][8] = {};
+  bool prevState[2][8] = {};
   bool firstLoop = true;
 
   while (true) {
@@ -491,27 +514,16 @@ void handleBotConfigSelection() {
 
     for (int rowIdx = 0; rowIdx < 2; ++rowIdx) {
       int row = (rowIdx == 0) ? 2 : 5;
-      for (int col : {1, 3, 5, 7}) {
+      for (int col = 0; col < LocalEngine::NUM_LEVELS; ++col) {
         bool curr = boardDriver.getSensorState(row, col);
         // Only accept selection if square was previously empty and is now occupied
         if (!firstLoop && !prevState[rowIdx][col] && curr) {
           botConfig.playerIsWhite = (row == 2);
-          const char* colorName = botConfig.playerIsWhite ? "White" : "Black";
-          if (col == 1) {
-            botConfig.stockfishSettings = StockfishSettings::easy();
-            webLog.printf("Configuration: Play as %s, Easy difficulty\n", colorName);
-          } else if (col == 3) {
-            botConfig.stockfishSettings = StockfishSettings::medium();
-            webLog.printf("Configuration: Play as %s, Medium difficulty\n", colorName);
-          } else if (col == 5) {
-            botConfig.stockfishSettings = StockfishSettings::hard();
-            webLog.printf("Configuration: Play as %s, Hard difficulty\n", colorName);
-          } else if (col == 7) {
-            botConfig.stockfishSettings = StockfishSettings::expert();
-            webLog.printf("Configuration: Play as %s, Expert difficulty\n", colorName);
-          }
-          firstLoop = true;
+          botConfig.localLevel = (uint8_t)(col + 1);
+          webLog.printf("Configuration: Play as %s against the offline bot, %s\n", botConfig.playerIsWhite ? "White" : "Black", LocalEngine::levelName(botConfig.localLevel));
+          // Confirm the choice briefly on the selected square
           boardDriver.clearAllLEDs();
+          boardDriver.blinkSquare(row, col, LEVEL_COLORS[col], 2);
           return;
         }
         prevState[rowIdx][col] = curr;

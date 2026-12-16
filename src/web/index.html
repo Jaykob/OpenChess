@@ -121,6 +121,15 @@
                         <label for="dimMultiplier">Dark Square Dimming: <span id="dim-value" style="color: #ec8703;">70%</span></label>
                         <input type="range" id="dimMultiplier" name="dimMultiplier" min="20" max="100" value="70" class="slider-input">
                     </div>
+                    <div class="form-group">
+                        <label for="hintMode">Move Hints (when a piece is lifted):</label>
+                        <select id="hintMode" name="hintMode">
+                            <option value="2">All legal moves</option>
+                            <option value="1">Only the lifted piece</option>
+                            <option value="0">Off</option>
+                        </select>
+                        <p class="section-description" style="margin: 4px 0 0 0;"> Can also be toggled on the board: square a4 in the game selection screen (white = all, cyan = lifted piece, red = off). </p>
+                    </div>
                     <input type="submit" style="background-color: #4CAF50;" value="Save LED Settings">
                 </form>
                 <div class="hr-divider"></div>
@@ -773,6 +782,7 @@
                     document.getElementById('brightness-value').textContent = data.brightness;
                     document.getElementById('dimMultiplier').value = data.dimMultiplier;
                     document.getElementById('dim-value').textContent = data.dimMultiplier + '%';
+                    if (data.hintMode !== undefined) document.getElementById('hintMode').value = data.hintMode;
                 })
                 .catch(() => {
                     console.log('Error loading board settings');
@@ -797,6 +807,7 @@
             const formData = new URLSearchParams();
             formData.append('brightness', brightness);
             formData.append('dimMultiplier', dimMultiplier);
+            formData.append('hintMode', document.getElementById('hintMode').value);
 
             fetch('/board-settings', {
                 method: 'POST',
