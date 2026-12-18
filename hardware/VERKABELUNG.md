@@ -44,6 +44,30 @@ flowchart LR
 - **Schalter aus:** Das Brett ist aus. Laden geht trotzdem: Beim Einstecken schaltet der IP5306 zwar seinen Ausgang ein, aber der Schalter trennt das Brett.
 - **Schalter an während des Ladens:** Das Brett läuft über das Netzteil weiter, der Akku lädt.
 - **KEY-Pad am CD42:** zunächst nicht anschließen, siehe Test 3 in Abschnitt 6.
+
+### Verhalten des MH-CD42 (IP5306)
+
+Quelle: [IP5306-Datenblatt V1.10](https://done.land/assets/files/ip5306_datasheet.pdf) (Injoinic) und [done.land zum MH-CD42](https://done.land/components/power/powersupplies/battery/chargers/charge-discharge/ip5306/mh-cd42).
+
+| Situation | Was passiert |
+|---|---|
+| Last wird angeschlossen (Schalter an) | Die Lasterkennung („plug-in detector“) schaltet den 5-V-Ausgang **automatisch ein**. Kein Tastendruck nötig, sofern die Last genug Strom zieht. |
+| Last < 45 mA für 32 s | Der Ausgang geht automatisch aus (Standby, ca. 50–100 µA aus dem Akku). |
+| Schalter aus | Keine Last → nach 32 s Standby. Der Akku hält so monatelang (dann eher Selbstentladung). |
+| Ladegerät eingesteckt | Laden mit bis zu 2 A, Ausgang **immer an** (Durchreichen vom Netzteil). |
+| Ladegerät ein-/ausgesteckt | **Kurze Unterbrechung am Ausgang möglich** → der ESP32 kann neu starten. C1 groß wählen (1000 µF). Eine laufende Partie wird nach dem Neustart automatisch fortgesetzt, wenn die Figuren noch stehen. |
+| Akku < ca. 2,8–2,9 V | Tiefentladeschutz schaltet ab. |
+| KEY kurz (30 ms–2 s) | Ausgang und Ladestands-LEDs an. |
+| KEY lang (> 2 s) | Ausgang und LEDs aus. Ein Doppeldruck schaltet laut Datenblatt die Taschenlampen-LED; bei manchen Klonen schaltet er stattdessen aus. |
+| Last > ca. 4 A | Notabschaltung. |
+
+**LED-Anzeige (4 LEDs)**
+- Beim Laden blinkt die LED der aktuellen Stufe mit 1,5 Hz, die darunter leuchten.
+- Voll geladen: alle 4 leuchten dauerhaft.
+- Im Betrieb zeigen 1–4 LEDs den Ladestand in 25-%-Schritten. Unter 3 % blinkt LED 1.
+- Die LEDs gehen bei Akkubetrieb nach einiger Zeit aus. Dann zeigt nur ein kurzer KEY-Druck den Stand wieder.
+
+Unser Brett zieht dauerhaft deutlich mehr als 45 mA: ESP32 ca. 40–120 mA, eine aktive Sensorspalte ca. 35 mA, 64 WS2812B im Leerlauf ca. 30–60 mA. Die automatische Abschaltung greift also im Betrieb nicht. Den KEY-Taster braucht man nur, falls das automatische Einschalten nicht klappt oder du den Ladestand ohne Ladegerät sehen willst.
 - **Die USB-Buchse ist nur zum Laden da.** Neue Firmware kommt per OTA. Bei geöffnetem Deckel geht es auch über den USB-Port des ESP32.
 
 ## 3. Lochrasterplatine: Verbindungen
@@ -153,8 +177,8 @@ Level-Shifter liegen auf der **anderen** Seite (VIN, GND, D14, D26, D33, D32). D
    - Lädt es nur mit USB-A → USB-C, fehlen in der Buchse die 5,1-kΩ-Widerstände an CC.
    - Abhilfe: 4-Pin-Variante und je 5,1 kΩ von CC1/CC2 nach GND.
 3. **Einschalttest:** Akku an J1, Schalter an. Am Ausgang müssen ≈ 5 V anliegen.
-   - Schaltet das Modul nach dem Umlegen nicht ein, einen kleinen Taster von **KEY nach GND** ergänzen (kurz drücken = an). Ein Loch für den Taster lässt sich im Rand neben dem Schalter vorsehen.
-   - Automatisches Abschalten (IP5306 bei < ca. 50 mA Last) passiert im Betrieb nicht. ESP32, Sensoren und LEDs ziehen zusammen deutlich mehr.
+   - Laut Datenblatt sollte die Lasterkennung den Ausgang automatisch einschalten. Tut sie das nicht, einen kleinen Taster von **KEY nach GND** ergänzen (kurz drücken = an). Ein Loch für den Taster lässt sich im Rand neben dem Schalter vorsehen.
+   - Ladegerät bei laufendem Brett ein- und ausstecken: Startet der ESP32 neu, C1 vergrößern (z. B. 2× 1000 µF).
 4. **ICs einsetzen.** Die Kerbe muss richtig herum sitzen.
 5. **Firmware flashen** über den [Web Flasher](https://jaykob.github.io/OpenChess/flash.html) per ESP32-USB. Dabei den **Akkuschalter aus** lassen.
 6. **Im Webinterface** unter Hardware den Haken **„Invert Shift Register outputs for PNP“** setzen. **Wichtig: Ohne diesen Haken erkennt das Brett keine Figuren.**
