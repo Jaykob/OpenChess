@@ -66,7 +66,7 @@ for row, x in ROW_X.items():
     PADS[row] = (x, 12)
 for k in range(8):
     PADS[f"COL{k+1}"] = (3*k + 2, 26)
-PADS["GND_MATRIX"] = (2, 24)
+PADS["GND_MATRIX"] = (22, 23)   # on the J3 GND path, clear of the transistor bodies
 
 # ---------------------------------------------------------------------------
 # Intended circuit
@@ -135,7 +135,7 @@ BRIDGES += chain((14, 18), (14, 19), (14, 20))         # U2.10 /SRCLR
 BRIDGES += chain((16, 18), (16, 19), (16, 20))         # C1.+
 BRIDGES += chain((23, 18), (23, 19), (23, 20))         # J2 +5V -> J3 +5V (LED current path)
 # --- GND bus along y=24
-BUSES.append(("GND", [(0, 24), (2, 24), (3, 24), (5, 24), (6, 24), (15, 24), (16, 24), (21, 24), (22, 24)]))
+BUSES.append(("GND", [(0, 24), (3, 24), (5, 24), (6, 24), (15, 24), (16, 24), (21, 24), (22, 24)]))
 BRIDGES += [((0, 23), (0, 24)), ((3, 23), (3, 24)), ((6, 23), (6, 24)), ((15, 23), (15, 24))]
 BRIDGES += chain((16, 21), (16, 22), (16, 23), (16, 24))   # C1.-
 BRIDGES += [((1, 19), (1, 20))]                            # C2.2 -> U1.13 (GND)

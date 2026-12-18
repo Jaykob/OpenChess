@@ -63,9 +63,9 @@ def render(mirror):
                 for pin, (a, b) in p["pins"].items():
                     g.append(f'<text x="{X(a)}" y="{Y(b)+(-9 if b == min(q[1] for q in pts) else 17)}" font-size="9" text-anchor="middle" fill="#000">{pin}</text>')
             elif k == "to92":
-                fy = Y(pts[0][1])
-                g.append(f'<path d="M {x0-8} {fy+6} L {x1+8} {fy+6} A 26 22 0 0 0 {x0-8} {fy+6} Z" fill="#111" fill-opacity="0.8"/>')
-                g.append(f'<text x="{(x0+x1)/2}" y="{fy-13}" font-size="11" fill="white" text-anchor="middle">{ref}</text>')
+                fy = Y(pts[0][1]); cx = (x0 + x1) / 2
+                g.append(f'<path d="M {cx-24} {fy+9} L {cx+24} {fy+9} A 24 28 0 0 0 {cx-24} {fy+9} Z" fill="#111" fill-opacity="0.8"/>')
+                g.append(f'<text x="{cx}" y="{fy-8}" font-size="10" fill="white" text-anchor="middle">{ref}</text>')
                 for pin, (a, b) in p["pins"].items():
                     g.append(f'<text x="{X(a)}" y="{Y(b)+17}" font-size="9" text-anchor="middle">{pin}</text>')
             elif k == "res_v":
@@ -120,20 +120,21 @@ def render(mirror):
         o += part_outlines(0.18)
     # pads
     for name, (x, y) in PADS.items():
-        o.append(f'<rect x="{X(x)-8}" y="{Y(y)-8}" width="16" height="16" fill="none" stroke="#c00" stroke-width="2.5"/>')
-        lab = name.replace("GND_MATRIX", "GND matrix")
-        ty = Y(y) + (4 if name.startswith("GND") else (-12 if name.startswith("ROW") else 4))
-        if name.startswith("ROW"):
-            o.append(f'<text x="{X(x)}" y="{Y(y)+3}" font-size="0">.</text>')
-        o.append(f'<text x="{X(x)}" y="{Y(y)+ (22 if name.startswith("COL") else -0)}" font-size="9.5" fill="#c00" text-anchor="middle" font-weight="bold" dx="{0 if name.startswith("COL") else 0}" dy="{0 if name.startswith("COL") else -10 if name.startswith("ROW") else 22}">{lab}</text>')
+        o.append(f'<rect x="{X(x)-9}" y="{Y(y)-9}" width="18" height="18" fill="white" fill-opacity="0.85" stroke="#c00" stroke-width="2.5"/>')
+        num = "G" if name.startswith("GND") else name[-1]
+        o.append(f'<text x="{X(x)}" y="{Y(y)+4}" font-size="11" fill="#c00" text-anchor="middle" font-weight="bold">{num}</text>')
+    rx = X(19) if not mirror else X(19) - 0
+    o.append(f'<text x="{X(19)}" y="{Y(12)+4}" font-size="12" fill="#c00" font-weight="bold" text-anchor="{"start" if not mirror else "end"}">◀ ROW pads 1–8</text>')
+    o.append(f'<text x="{X(12)}" y="{Y(26)+24+P*0}" font-size="0">.</text>')
+    o.append(f'<text x="{(X(0)+X(23))/2}" y="{Y(29)+30}" font-size="12" fill="#c00" font-weight="bold" text-anchor="middle">COL pads 1–8 (row y=26) · G (right, next to J3) = GND pad for the plastic-PCB ground</text>')
     # legend
     ly = H - 30
     legend = [("#9aa0a6", "solder bridge / bare wire"), ("#d62728", "+5V"), ("#222222", "GND"), ("#ff7f0e", "+3V3"),
               ("#17becf", "LED data"), ("#2ca02c", "SER"), ("#9467bd", "SRCLK"), ("#8c564b", "RCLK"), ("#c00", "□ wire pad to plastic PCB")]
     lx = M
     for c, t in legend:
-        o.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+24}" y2="{ly}" stroke="{c}" stroke-width="5"/><text x="{lx+30}" y="{ly+4}" font-size="12">{t}</text>')
-        lx += 30 + 7.2 * len(t) + 18
+        o.append(f'<line x1="{lx}" y1="{ly}" x2="{lx+24}" y2="{ly}" stroke="{c}" stroke-width="5"/><text x="{lx+28}" y="{ly+4}" font-size="11">{t}</text>')
+        lx += 28 + 6.0 * len(t) + 10
     o.append('</svg>')
     return "\n".join(o)
 
