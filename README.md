@@ -10,7 +10,8 @@
 > - Red square when a piece is put down on an illegal square
 > - Stockfish is only offered after a successful test request; if it fails during a game, the offline engine takes over at a matching level (Easy → 6, Medium → 7, Hard/Expert → 8)
 > - OTA updates come from this fork's releases ([Web Flasher](https://jaykob.github.io/OpenChess/flash.html))
-> - Wiring plan for the plastic-PCB build with battery (LiPo + IP5306, switch, USB-C charging): [hardware/VERKABELUNG.md](hardware/VERKABELUNG.md) (German)
+> - PNP column transistors are the default (shift register outputs inverted; untick in the WebUI if you build without transistors)
+> - Wiring plan for the plastic-PCB build with battery (LiPo + IP5306, switch, USB-C charging): [hardware/WIRING.md](hardware/WIRING.md)
 
 OpenChess is a smart chessboard, it can show legal moves, plays against you using Stockfish or let you play online games on your physical board.
 
