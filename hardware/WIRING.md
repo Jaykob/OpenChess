@@ -20,7 +20,7 @@ The matrix on the plastic PCB (sensors, LED strip) is built exactly as in the or
 | R17 | 330 Ω (in series with LED data) | 1 |
 | C1 | 470–1000 µF, ≥ 6.3 V electrolytic (mount lying flat) | 1 |
 | C2, C3 | 100 nF ceramic (one right at U1, one right at U2) | 2 |
-| PWR | MH-CD42 charger/boost module (IP5306) | 1 |
+| PWR | IP5306 charger/boost module, "upgrade version" (25 × 16 mm, side push button on board, 4 LEDs along one short edge) | 1 |
 | SW | KCD11 rocker switch, 10 × 15 mm | 1 |
 | USB | USB-C panel socket, 2-pin (needs 5.1 kΩ on CC!) | 1 |
 | BAT | LiPo 5360105, 1S, with protection circuit | 1 |
@@ -49,7 +49,7 @@ flowchart LR
 - **Switch off:** the board is off. Charging still works: the IP5306 turns its output on while a charger is plugged in, but the switch keeps the board disconnected.
 - **Switch on while charging:** the board runs from the charger and the battery charges.
 - **USB-C socket:** charging only. Firmware updates come via OTA. With the bottom cover off, the ESP32's own USB port works too.
-- **KEY pad on the CD42:** leave it unconnected at first. See test 3 in section 6.
+- **Push button:** the upgrade-version module has its own side-actuated push button (also brought out as a KEY pad). It is pressed from outside through a flexure in the case wall.
 
 ### MH-CD42 (IP5306) behaviour
 
@@ -65,22 +65,22 @@ Sources:
 | Charger plugged in | Charges at up to 2 A. The output is **always on** (passed through from the charger). |
 | Charger plugged in or pulled | **The output may drop out briefly**, so the ESP32 may reboot. Use a large C1 (1000 µF). After a reboot, a running game resumes automatically if the pieces are still in place. |
 | Battery < about 2.8–2.9 V | Over-discharge protection cuts off. |
-| KEY short press (30 ms–2 s) | Output and charge LEDs on. |
-| KEY long press (> 2 s) | Output and LEDs off. A double press toggles the flashlight LED (datasheet); on some clones it turns the output off instead. |
+| Button short press (30 ms–2 s) | Output and charge LEDs on. |
+| Button long press (> 2 s) | Output and LEDs off. A double press toggles the flashlight LED (datasheet); on some clones it turns the output off instead. |
 | Load > about 4 A | Emergency shutdown. |
 
 **LED display (4 LEDs)**
 - **Charging:** the LED for the current level blinks at 1.5 Hz, the ones below are lit.
 - **Full:** all 4 lit steadily.
 - **On battery:** 1–4 LEDs show the charge level in 25 % steps. Below 3 %, LED 1 blinks.
-- **Timeout:** on battery the LEDs go dark after a while. A short KEY press shows the level again.
+- **Timeout:** on battery the LEDs go dark after a while. A short button press shows the level again.
 
 The board always draws well over 45 mA, so the auto-off never triggers in use:
 - ESP32: about 40–120 mA
 - one active sensor column: about 35 mA
 - 64 idle WS2812B: about 30–60 mA
 
-A KEY button is only needed if auto-on doesn't work, or to check the charge level without a charger.
+The push button is only needed if auto-on doesn't work, or to check the charge level without a charger.
 
 ## 3. Perfboard connections
 
@@ -196,7 +196,7 @@ The firmware in this fork drives PNP column transistors by default: the shift re
    - If it only charges with an A-to-C cable, the socket is missing the 5.1 kΩ resistors on CC.
    - Fix: use the 4-pin version and add 5.1 kΩ from CC1 and CC2 to GND.
 3. **Power-on test:** battery on J1, switch on. The output must read about 5 V.
-   - According to the datasheet, load detection should turn the output on by itself. If it doesn't, add a small push button from **KEY to GND** (short press = on). A hole for it can go in the border next to the switch.
+   - According to the datasheet, load detection should turn the output on by itself. If it doesn't, a short press on the module's push button turns it on.
    - Plug the charger in and out while the board is running. If the ESP32 reboots, increase C1 (e.g. 2 × 1000 µF).
 4. **Insert the ICs**, with the notch the right way round.
 5. **Flash the firmware** with the [Web Flasher](https://jaykob.github.io/OpenChess/flash.html) over the ESP32's USB port, with the **battery switch off**.
