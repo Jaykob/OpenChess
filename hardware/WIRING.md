@@ -59,9 +59,8 @@ Sources:
 
 | Situation | What happens |
 |---|---|
-| Load connected (switch on) | The load detector turns the 5 V output **on automatically**, with no key press, as long as the load draws enough current. |
-| Load < 45 mA for 32 s | The output turns off: standby, drawing about 50–100 µA from the battery. |
-| Switch off | No load, so standby after 32 s. The battery lasts for months; self-discharge matters more. |
+| Battery connected | **Upgrade version: the 5 V output is always on**, regardless of load (seller: "Always-On 5V"). The standard version instead turns off below 45 mA after 32 s and turns on again when a load is connected. |
+| Switch off | The board is disconnected, but the module's boost converter keeps running with no load. Its idle current still has to be measured (see bring-up). |
 | Charger plugged in | Charges at up to 2 A. The output is **always on** (passed through from the charger). |
 | Charger plugged in or pulled | **The output may drop out briefly**, so the ESP32 may reboot. Use a large C1 (1000 µF). After a reboot, a running game resumes automatically if the pieces are still in place. |
 | Battery < about 2.8–2.9 V | Over-discharge protection cuts off. |
@@ -75,12 +74,11 @@ Sources:
 - **On battery:** 1–4 LEDs show the charge level in 25 % steps. Below 3 %, LED 1 blinks.
 - **Timeout:** on battery the LEDs go dark after a while. A short button press shows the level again.
 
-The board always draws well over 45 mA, so the auto-off never triggers in use:
-- ESP32: about 40–120 mA
-- one active sensor column: about 35 mA
-- 64 idle WS2812B: about 30–60 mA
+Pads on the upgrade version (seller diagram, check the silkscreen): **VCC (5 V out), GND, BAT, GND, GND, Vin**.
 
-The push button is only needed if auto-on doesn't work, or to check the charge level without a charger.
+The push button is useful for two things:
+- showing the charge level without a charger
+- turning the boost converter off (long press) before storing the board for a long time, if the idle current turns out to be noticeable
 
 ## 3. Perfboard connections
 
@@ -196,7 +194,8 @@ The firmware in this fork drives PNP column transistors by default: the shift re
    - If it only charges with an A-to-C cable, the socket is missing the 5.1 kΩ resistors on CC.
    - Fix: use the 4-pin version and add 5.1 kΩ from CC1 and CC2 to GND.
 3. **Power-on test:** battery on J1, switch on. The output must read about 5 V.
-   - According to the datasheet, load detection should turn the output on by itself. If it doesn't, a short press on the module's push button turns it on.
+   - **Idle current:** switch off, multimeter (mA range) in the battery lead. A few hundred µA is fine. Several mA would empty the battery within a few weeks. In that case, long-press the button before storing the board, and recharge it every few months.
+   - Check whether a long press turns the output off on this version, and a short press turns it back on.
    - Plug the charger in and out while the board is running. If the ESP32 reboots, increase C1 (e.g. 2 × 1000 µF).
 4. **Insert the ICs**, with the notch the right way round.
 5. **Flash the firmware** with the [Web Flasher](https://jaykob.github.io/OpenChess/flash.html) over the ESP32's USB port, with the **battery switch off**.
