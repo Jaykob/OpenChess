@@ -114,9 +114,18 @@ for name, pts in WIRES:
 # KiCad netlist comparison
 if len(sys.argv) > 1:
     root = ET.parse(sys.argv[1]).getroot()
+
+    def kicad_pin(ref, pin):
+        """KiCad symbols number some pins differently from design.py (2N3906: 1=E 2=B 3=C, C1: 1=+ 2=-)."""
+        if ref.startswith("Q") and ref in PARTS:
+            pin = {"1": "E", "2": "B", "3": "C"}.get(pin, pin)
+        elif ref == "C1":
+            pin = {"1": "+", "2": "-"}.get(pin, pin)
+        return f"{ref}.{pin}"
+
     kicad = {}
     for net in root.iter("net"):
-        nodes = frozenset(f"{n.get('ref')}.{n.get('pin')}" for n in net.iter("node"))
+        nodes = frozenset(kicad_pin(n.get("ref"), n.get("pin")) for n in net.iter("node"))
         kicad[net.get("name")] = nodes
     kic_sets = {v for v in kicad.values() if len(v) > 1}
     # pads only exist in the layout; KiCad uses connectors J4 (rows) and J5 (cols) and TP1 (GND)

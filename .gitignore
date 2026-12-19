@@ -26,3 +26,10 @@ data/
 
 # Firmware binaries downloaded by GitHub Pages workflow (not committed to repo)
 docs/firmware/
+# Python caches
+__pycache__/
+
+# KiCad local state and backups
+*.kicad_prl
+*-backups/
+fp-info-cache

@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "OpenChess")(type "KiCad")(uri "${KIPRJMOD}/OpenChess.kicad_sym")(options "")(descr "OpenChess perfboard symbols"))
+)

@@ -82,6 +82,18 @@ The push button is useful for two things:
 
 ## 3. Perfboard connections
 
+**Drawings and checks** (all generated from one source, [`perfboard/design.py`](perfboard/design.py)):
+
+| What | File |
+|---|---|
+| Schematic (KiCad 10, incl. the battery harness) | [`kicad/openchess_perfboard.pdf`](kicad/openchess_perfboard.pdf), project in [`kicad/`](kicad/) |
+| Perfboard, component side | [`perfboard/perfboard_component_side.svg`](perfboard/perfboard_component_side.svg) |
+| Perfboard, solder side (mirrored, as you hold it while soldering) | [`perfboard/perfboard_solder_side.svg`](perfboard/perfboard_solder_side.svg) |
+| Layout check (connectivity, shorts, KiCad netlist comparison) | [`perfboard/check_layout.py`](perfboard/check_layout.py) |
+| SPICE simulation of column driver and row read path | [`sim/`](sim/README.md) |
+
+The KiCad ERC passes with 0 violations, and the netlist exported from the schematic is identical to the perfboard layout.
+
 There are three supply rails:
 - **5V** (from J2)
 - **GND**
