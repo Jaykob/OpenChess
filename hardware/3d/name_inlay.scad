@@ -1,15 +1,17 @@
-// Name inlay for the board border (outer wall of a player side), as an OrcaSlicer modifier.
+// Name on the board border (outer wall of a player side), engraved or as a two-colour inlay (OrcaSlicer).
 //
 // The board ("Board" object of the plastic-PCB 3MF) is printed upside down. This script builds the text
-// upright, on the outer face of a player wall, then flips it into the print orientation. Load the STL as a
-// modifier of the Board object and give it the black filament (RingMask, extruder 3): the text becomes a flush,
-// two-colour inlay, 0.8 mm deep.
+// upright, on the outer face of a player wall, then flips it into the print orientation. Load the STL into the
+// Board object as one of:
+//   - negative part (recommended): the text is engraved 1 mm deep, single colour, no extra tool changes;
+//   - modifier with the black filament (RingMask, extruder 3): a flush two-colour inlay, but two extra tool
+//     changes on every layer of the text height.
 //
-//   openscad -o name_inlay_modifier.stl -D 'name="YOUR NAME"' name_inlay.scad
+//   openscad -o name_inlay.stl -D 'name="YOUR NAME"' name_inlay.scad
 //
 // Coordinates are object-local (origin = centre of the Board object, as in the 3MF). In Orca, set the
-// modifier's position (object coordinates) to x = -(HALF - 0.3), y = 0, z = 0 if it is not placed there already
-// (x = -121.2 for the full board, -31.2 for the 2x2 test board).
+// part's position (object coordinates) to x = -(HALF - 0.4), y = 0, z = 0 if it is not placed there already
+// (x = -121.1 for the full board, -31.1 for the 2x2 test board).
 //
 // Which wall: the checker pattern allows only the two walls perpendicular to the USB-C wall as player sides
 // (light square in each player's right-hand corner). side = -1 puts the name on the wall where the USB-C side
@@ -21,9 +23,9 @@
 name    = "YOUR NAME";
 font    = "Avenir Next:style=Demi Bold";
 caps    = true;       // set the name in capitals
-size    = 6.0;        // cap height in mm (wall is 20.8 mm tall)
+size    = 7.0;        // cap height in mm (wall is 20.8 mm tall)
 spacing = 1.25;       // letter spacing factor
-depth   = 0.8;        // inlay depth into the 3 mm wall
+depth   = 1.0;        // depth into the 3 mm wall (engraving or inlay)
 side    = -1;         // -1: USB-C wall to the player's right, +1: other player wall
 z_off   = 0;          // vertical offset of the text centre on the wall (upright, + = towards the top)
 
