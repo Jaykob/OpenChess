@@ -2,7 +2,7 @@
 //
 // The board ("Board" object of the plastic-PCB 3MF) is printed upside down. This script builds the text
 // upright, on the outer face of a player wall, then flips it into the print orientation. Load the STL as a
-// modifier of the Board object and give it the filament of the dark squares: the text becomes a flush,
+// modifier of the Board object and give it the black filament (RingMask, extruder 3): the text becomes a flush,
 // two-colour inlay, 0.8 mm deep.
 //
 //   openscad -o name_inlay_modifier.stl -D 'name="YOUR NAME"' name_inlay.scad
