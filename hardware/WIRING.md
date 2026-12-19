@@ -24,7 +24,7 @@ The matrix on the plastic PCB (sensors, LED strip) is built exactly as in the or
 | SW | KCD11 rocker switch, 10 × 15 mm | 1 |
 | USB | USB-C panel socket, 2-pin (needs 5.1 kΩ on CC!) | 1 |
 | BAT | LiPo 5360105, 1S, with protection circuit | 1 |
-| | perfboard with at least 24 × 30 holes (7 × 9 cm, or cut from a 6.5 × 14 cm board), JST-XH connectors (2- and 3-pin), 22 AWG silicone wire, 0.45 mm enamelled wire | |
+| | **dot** perfboard (one pad per hole, not stripboard) with at least 24 × 30 holes, e.g. 7 × 9 cm, JST-XH connectors (2- and 3-pin), 22 AWG silicone wire, 0.45 mm enamelled wire | |
 
 > **2N3906 pinout:** flat side facing you, legs down: **E – B – C** (left to right).
 > Careful: the BC557 is the other way round (C – B – E).
@@ -182,8 +182,9 @@ The firmware in this fork drives PNP column transistors by default: the shift re
   - U1 and U2 in rows 21–24, C1 lying flat next to U2.
   - Q1–Q8 in row 26 with the column pads in row 27 and the base resistors R1–R8 down to row 30.
   - J2 and J3 on the right edge (column X), close to the 5V/GND rails.
-- **Cutting the board** (this build uses a 6.5 × 14 cm board, 24 holes wide = A–X, green top, brown bottom):
-  - Keep 30 hole rows (about 78 mm) and cut **through the 31st row of holes**. The holes act like a perforation, and the pads of row 30 stay intact. The rest of the board stays as a spare.
+- **Board type:** a **dot** perfboard with one pad per hole. A stripboard (copper strips joining whole rows) does not work with this layout: it would short most nets.
+- **Cutting a larger board** down to 24 × 30 holes:
+  - Cut **through the next row of holes** after the last one you keep. The holes act like a perforation, and the pads of the last row stay intact.
   - **Use a cutter, not a jigsaw:**
     - Lay a steel ruler along the 31st row of holes and score firmly 5–10 times from each side.
     - Then snap the board over a table edge and file the edge smooth.
