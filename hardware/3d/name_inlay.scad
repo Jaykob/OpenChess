@@ -8,7 +8,8 @@
 //   openscad -o name_inlay_modifier.stl -D 'name="YOUR NAME"' name_inlay.scad
 //
 // Coordinates are object-local (origin = centre of the Board object, as in the 3MF). In Orca, set the
-// modifier's position (object coordinates) to x = -121.2, y = 0, z = 0 if it is not placed there already.
+// modifier's position (object coordinates) to x = -(HALF - 0.3), y = 0, z = 0 if it is not placed there already
+// (x = -121.2 for the full board, -31.2 for the 2x2 test board).
 //
 // Which wall: the checker pattern allows only the two walls perpendicular to the USB-C wall as player sides
 // (light square in each player's right-hand corner). side = -1 puts the name on the wall where the USB-C side
@@ -31,7 +32,7 @@ border  = "";
 usbc    = "";
 dark    = "";       // optional: dark squares mesh, to check the checker orientation
 
-HALF = 121.5;         // half the outer board size (243 mm)
+HALF = 121.5;         // half the outer board size: 121.5 for the full board (243 mm), 31.5 for the 2x2 test board
 
 function upper(s) = chr([for (c = s) let(o = ord(c)) (o >= 97 && o <= 122) ? o - 32 : o]);
 

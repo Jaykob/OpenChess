@@ -29,6 +29,7 @@ openscad -o name_inlay_modifier.stl -D 'name="YOUR NAME"' name_inlay.scad
   1. Right-click the Board object → *Add modifier* → *Load…* and choose the STL.
   2. Set its position (object coordinates) to x = -121.2, y = -0.5, z = 0. These are the centre values the script prints; check them with your own name.
   3. Set the modifier's filament to black, the one the original uses for the RingMask (extruder 3). The dark squares themselves need grey (the original uses #8E9089): black blocks the LED light, and coloured filament distorts the LED colours.
+- **2x2 test board:** run the script with `-D HALF=31.5` and a short text, then place the modifier at x = -31.2 on the "Board 2x2" object. That tests the inlay on a small print first.
 - **Result:** the letters are 0.8 mm deep and flush with the wall. The text reads correctly once the board is turned over; in the print orientation it appears upside down.
 - **Tool changes:** the wall prints vertically, so every layer of the text height (about 6 mm, 30 layers) needs two extra tool changes. Use the prime tower and ooze prevention so the parked nozzle does not leave dark specks on the white wall.
 
