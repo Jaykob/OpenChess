@@ -24,7 +24,7 @@ The matrix on the plastic PCB (sensors, LED strip) is built exactly as in the or
 | SW | KCD11 rocker switch, 10 × 15 mm | 1 |
 | USB | USB-C panel socket, 2-pin (needs 5.1 kΩ on CC!) | 1 |
 | BAT | LiPo 5360105, 1S, with protection circuit | 1 |
-| | perfboard about 7 × 9 cm, JST-XH connectors (2- and 3-pin), 22 AWG silicone wire, 0.45 mm enamelled wire | |
+| | perfboard with at least 24 × 30 holes (7 × 9 cm, or cut from a 6.5 × 14 cm board), JST-XH connectors (2- and 3-pin), 22 AWG silicone wire, 0.45 mm enamelled wire | |
 
 > **2N3906 pinout:** flat side facing you, legs down: **E – B – C** (left to right).
 > Careful: the BC557 is the other way round (C – B – E).
@@ -176,11 +176,20 @@ The firmware in this fork drives PNP column transistors by default: the shift re
   - **ESP32:** solder it flat, without female headers. The plastic strip of the pin header acts as a spacer; cut the pins flush. That gives about 9–10 mm.
   - **DIP sockets:** they raise the ICs by about 3 mm. With sockets you end up at about 10–11 mm, which only fits **without** LED spacers.
   - **Transistors and C1:** seat the transistors low or bend them flat, and mount the C1 electrolytic lying down.
-- **Layout on 7 × 9 cm:**
-  - ESP32 on the left, row side towards the edge. The pull-ups R9–R16 sit along that edge, where the row wires come in.
-  - U1 and U2 right of the ESP32, R1–R8 and Q1–Q8 next to them. The column wires leave at the right edge.
-  - J2, J3 and C1 in one corner, as close as possible to the 5V/GND rails.
-  - The ESP32's USB port faces an edge, so it is reachable with the cover off.
+- **Layout** (24 × 30 holes, columns A–X and rows 1–30 as printed on the board; see the drawings in section 3):
+  - ESP32 lying flat across rows 2–12, USB port towards the left edge, so it is reachable with the cover off.
+  - Row pads in row 13, the pull-ups R9–R16 below them (rows 14–17).
+  - U1 and U2 in rows 21–24, C1 lying flat next to U2.
+  - Q1–Q8 in row 26 with the column pads in row 27 and the base resistors R1–R8 down to row 30.
+  - J2 and J3 on the right edge (column X), close to the 5V/GND rails.
+- **Cutting the board** (this build uses a 6.5 × 14 cm board, 24 holes wide = A–X, green top, brown bottom):
+  - Keep 30 hole rows (about 78 mm) and cut **through the 31st row of holes**. The holes act like a perforation, and the pads of row 30 stay intact. The rest of the board stays as a spare.
+  - **Use a cutter, not a jigsaw:**
+    - Lay a steel ruler along the 31st row of holes and score firmly 5–10 times from each side.
+    - Then snap the board over a table edge and file the edge smooth.
+    - A jigsaw shakes the board, tears off pads and rarely cuts straight. If the board will not snap, use a fine hacksaw with the board clamped down.
+  - If the edge shows glass fibre (FR4), do not breathe in the dust: score instead of sawing, or wet the board. Brown paper-based material (FR2) snaps easily.
+  - Check that the result fits the 75 × 95 mm recess in the modified bottom cover (it should: about 65 × 78 mm).
 - **Position in the case:**
   - **Perfboard:** in the centre, as in the original.
   - **CD42, switch and USB-C socket:** at the existing USB cutout in the border, together with the window for the charge LEDs.

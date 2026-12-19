@@ -25,14 +25,14 @@ def render(mirror):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Helvetica,Arial,sans-serif">',
          f'<rect width="{W}" height="{H}" fill="white"/>']
     title = "Solder side (mirrored, as seen when soldering)" if mirror else "Component side"
-    o.append(f'<text x="{W/2}" y="34" font-size="24" text-anchor="middle" font-weight="bold">OpenChess perfboard 7 x 9 cm – {title}</text>')
+    o.append(f'<text x="{W/2}" y="34" font-size="24" text-anchor="middle" font-weight="bold">OpenChess perfboard 24 x 30 holes (A–X, 1–30) – {title}</text>')
     # board
     o.append(f'<rect x="{M}" y="{M+40}" width="{W-2*M}" height="{H-2*M-40}" rx="12" fill="#cfe8c4" stroke="#6a8f5c" stroke-width="2"/>')
     # coordinates
     for x in range(COLS):
-        o.append(f'<text x="{X(x)}" y="{M+40+22}" font-size="11" text-anchor="middle" fill="#557">{x}</text>')
+        o.append(f'<text x="{X(x)}" y="{M+40+22}" font-size="11" text-anchor="middle" fill="#557">{chr(65 + x)}</text>')
     for y in range(ROWS):
-        o.append(f'<text x="{M+14}" y="{Y(y)+4}" font-size="11" text-anchor="middle" fill="#557">{y}</text>')
+        o.append(f'<text x="{M+14}" y="{Y(y)+4}" font-size="11" text-anchor="middle" fill="#557">{y + 1}</text>')
     # holes
     for x in range(COLS):
         for y in range(ROWS):
@@ -126,7 +126,7 @@ def render(mirror):
     rx = X(19) if not mirror else X(19) - 0
     o.append(f'<text x="{X(19)}" y="{Y(12)+4}" font-size="12" fill="#c00" font-weight="bold" text-anchor="{"start" if not mirror else "end"}">◀ ROW pads 1–8</text>')
     o.append(f'<text x="{X(12)}" y="{Y(26)+24+P*0}" font-size="0">.</text>')
-    o.append(f'<text x="{(X(0)+X(23))/2}" y="{Y(29)+30}" font-size="12" fill="#c00" font-weight="bold" text-anchor="middle">COL pads 1–8 (row y=26) · G (right, next to J3) = GND pad for the plastic-PCB ground</text>')
+    o.append(f'<text x="{(X(0)+X(23))/2}" y="{Y(29)+30}" font-size="12" fill="#c00" font-weight="bold" text-anchor="middle">COL pads 1–8 (row 27) · G (right, next to J3) = GND pad for the plastic-PCB ground</text>')
     # legend
     ly = H - 30
     legend = [("#9aa0a6", "solder bridge / bare wire"), ("#d62728", "+5V"), ("#222222", "GND"), ("#ff7f0e", "+3V3"),

@@ -1,10 +1,11 @@
 """Single source of truth for the OpenChess battery-build perfboard.
 
 - NETS: the intended circuit (part pin -> net), used for the KiCad schematic and as the reference.
-- LAYOUT: where every part pin sits on a 24 x 30 hole perfboard (7 x 9 cm), plus solder bridges,
+- LAYOUT: where every part pin sits on a 24 x 30 hole perfboard (7 x 9 cm or cut from 6.5 x 14 cm), plus solder bridges,
   bare bus wires and insulated (enamelled) wires.
 
-Coordinates: (x, y) hole index, x = 0..23 left to right, y = 0..29 top to bottom,
+Coordinates: (x, y) hole index, x = 0..23 left to right (board letters A..X), y = 0..29 top to bottom
+(board rows 1..30),
 seen from the COMPONENT side.
 """
 

@@ -1,61 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="820" height="1056" viewBox="0 0 820 1056" font-family="Helvetica,Arial,sans-serif">
 <rect width="820" height="1056" fill="white"/>
-<text x="410.0" y="34" font-size="24" text-anchor="middle" font-weight="bold">OpenChess perfboard 7 x 9 cm – Component side</text>
+<text x="410.0" y="34" font-size="24" text-anchor="middle" font-weight="bold">OpenChess perfboard 24 x 30 holes (A–X, 1–30) – Component side</text>
 <rect x="60" y="100" width="700" height="896" rx="12" fill="#cfe8c4" stroke="#6a8f5c" stroke-width="2"/>
-<text x="118.0" y="122" font-size="11" text-anchor="middle" fill="#557">0</text>
-<text x="143.4" y="122" font-size="11" text-anchor="middle" fill="#557">1</text>
-<text x="168.8" y="122" font-size="11" text-anchor="middle" fill="#557">2</text>
-<text x="194.2" y="122" font-size="11" text-anchor="middle" fill="#557">3</text>
-<text x="219.6" y="122" font-size="11" text-anchor="middle" fill="#557">4</text>
-<text x="245.0" y="122" font-size="11" text-anchor="middle" fill="#557">5</text>
-<text x="270.4" y="122" font-size="11" text-anchor="middle" fill="#557">6</text>
-<text x="295.79999999999995" y="122" font-size="11" text-anchor="middle" fill="#557">7</text>
-<text x="321.2" y="122" font-size="11" text-anchor="middle" fill="#557">8</text>
-<text x="346.6" y="122" font-size="11" text-anchor="middle" fill="#557">9</text>
-<text x="372.0" y="122" font-size="11" text-anchor="middle" fill="#557">10</text>
-<text x="397.4" y="122" font-size="11" text-anchor="middle" fill="#557">11</text>
-<text x="422.79999999999995" y="122" font-size="11" text-anchor="middle" fill="#557">12</text>
-<text x="448.2" y="122" font-size="11" text-anchor="middle" fill="#557">13</text>
-<text x="473.59999999999997" y="122" font-size="11" text-anchor="middle" fill="#557">14</text>
-<text x="499.0" y="122" font-size="11" text-anchor="middle" fill="#557">15</text>
-<text x="524.4" y="122" font-size="11" text-anchor="middle" fill="#557">16</text>
-<text x="549.8" y="122" font-size="11" text-anchor="middle" fill="#557">17</text>
-<text x="575.2" y="122" font-size="11" text-anchor="middle" fill="#557">18</text>
-<text x="600.5999999999999" y="122" font-size="11" text-anchor="middle" fill="#557">19</text>
-<text x="626.0" y="122" font-size="11" text-anchor="middle" fill="#557">20</text>
-<text x="651.4" y="122" font-size="11" text-anchor="middle" fill="#557">21</text>
-<text x="676.8" y="122" font-size="11" text-anchor="middle" fill="#557">22</text>
-<text x="702.1999999999999" y="122" font-size="11" text-anchor="middle" fill="#557">23</text>
-<text x="74" y="184.0" font-size="11" text-anchor="middle" fill="#557">0</text>
-<text x="74" y="209.4" font-size="11" text-anchor="middle" fill="#557">1</text>
-<text x="74" y="234.8" font-size="11" text-anchor="middle" fill="#557">2</text>
-<text x="74" y="260.2" font-size="11" text-anchor="middle" fill="#557">3</text>
-<text x="74" y="285.6" font-size="11" text-anchor="middle" fill="#557">4</text>
-<text x="74" y="311.0" font-size="11" text-anchor="middle" fill="#557">5</text>
-<text x="74" y="336.4" font-size="11" text-anchor="middle" fill="#557">6</text>
-<text x="74" y="361.79999999999995" font-size="11" text-anchor="middle" fill="#557">7</text>
-<text x="74" y="387.2" font-size="11" text-anchor="middle" fill="#557">8</text>
-<text x="74" y="412.6" font-size="11" text-anchor="middle" fill="#557">9</text>
-<text x="74" y="438.0" font-size="11" text-anchor="middle" fill="#557">10</text>
-<text x="74" y="463.4" font-size="11" text-anchor="middle" fill="#557">11</text>
-<text x="74" y="488.79999999999995" font-size="11" text-anchor="middle" fill="#557">12</text>
-<text x="74" y="514.2" font-size="11" text-anchor="middle" fill="#557">13</text>
-<text x="74" y="539.5999999999999" font-size="11" text-anchor="middle" fill="#557">14</text>
-<text x="74" y="565.0" font-size="11" text-anchor="middle" fill="#557">15</text>
-<text x="74" y="590.4" font-size="11" text-anchor="middle" fill="#557">16</text>
-<text x="74" y="615.8" font-size="11" text-anchor="middle" fill="#557">17</text>
-<text x="74" y="641.2" font-size="11" text-anchor="middle" fill="#557">18</text>
-<text x="74" y="666.5999999999999" font-size="11" text-anchor="middle" fill="#557">19</text>
-<text x="74" y="692.0" font-size="11" text-anchor="middle" fill="#557">20</text>
-<text x="74" y="717.4" font-size="11" text-anchor="middle" fill="#557">21</text>
-<text x="74" y="742.8" font-size="11" text-anchor="middle" fill="#557">22</text>
-<text x="74" y="768.1999999999999" font-size="11" text-anchor="middle" fill="#557">23</text>
-<text x="74" y="793.5999999999999" font-size="11" text-anchor="middle" fill="#557">24</text>
-<text x="74" y="819.0" font-size="11" text-anchor="middle" fill="#557">25</text>
-<text x="74" y="844.4" font-size="11" text-anchor="middle" fill="#557">26</text>
-<text x="74" y="869.8" font-size="11" text-anchor="middle" fill="#557">27</text>
-<text x="74" y="895.1999999999999" font-size="11" text-anchor="middle" fill="#557">28</text>
-<text x="74" y="920.5999999999999" font-size="11" text-anchor="middle" fill="#557">29</text>
+<text x="118.0" y="122" font-size="11" text-anchor="middle" fill="#557">A</text>
+<text x="143.4" y="122" font-size="11" text-anchor="middle" fill="#557">B</text>
+<text x="168.8" y="122" font-size="11" text-anchor="middle" fill="#557">C</text>
+<text x="194.2" y="122" font-size="11" text-anchor="middle" fill="#557">D</text>
+<text x="219.6" y="122" font-size="11" text-anchor="middle" fill="#557">E</text>
+<text x="245.0" y="122" font-size="11" text-anchor="middle" fill="#557">F</text>
+<text x="270.4" y="122" font-size="11" text-anchor="middle" fill="#557">G</text>
+<text x="295.79999999999995" y="122" font-size="11" text-anchor="middle" fill="#557">H</text>
+<text x="321.2" y="122" font-size="11" text-anchor="middle" fill="#557">I</text>
+<text x="346.6" y="122" font-size="11" text-anchor="middle" fill="#557">J</text>
+<text x="372.0" y="122" font-size="11" text-anchor="middle" fill="#557">K</text>
+<text x="397.4" y="122" font-size="11" text-anchor="middle" fill="#557">L</text>
+<text x="422.79999999999995" y="122" font-size="11" text-anchor="middle" fill="#557">M</text>
+<text x="448.2" y="122" font-size="11" text-anchor="middle" fill="#557">N</text>
+<text x="473.59999999999997" y="122" font-size="11" text-anchor="middle" fill="#557">O</text>
+<text x="499.0" y="122" font-size="11" text-anchor="middle" fill="#557">P</text>
+<text x="524.4" y="122" font-size="11" text-anchor="middle" fill="#557">Q</text>
+<text x="549.8" y="122" font-size="11" text-anchor="middle" fill="#557">R</text>
+<text x="575.2" y="122" font-size="11" text-anchor="middle" fill="#557">S</text>
+<text x="600.5999999999999" y="122" font-size="11" text-anchor="middle" fill="#557">T</text>
+<text x="626.0" y="122" font-size="11" text-anchor="middle" fill="#557">U</text>
+<text x="651.4" y="122" font-size="11" text-anchor="middle" fill="#557">V</text>
+<text x="676.8" y="122" font-size="11" text-anchor="middle" fill="#557">W</text>
+<text x="702.1999999999999" y="122" font-size="11" text-anchor="middle" fill="#557">X</text>
+<text x="74" y="184.0" font-size="11" text-anchor="middle" fill="#557">1</text>
+<text x="74" y="209.4" font-size="11" text-anchor="middle" fill="#557">2</text>
+<text x="74" y="234.8" font-size="11" text-anchor="middle" fill="#557">3</text>
+<text x="74" y="260.2" font-size="11" text-anchor="middle" fill="#557">4</text>
+<text x="74" y="285.6" font-size="11" text-anchor="middle" fill="#557">5</text>
+<text x="74" y="311.0" font-size="11" text-anchor="middle" fill="#557">6</text>
+<text x="74" y="336.4" font-size="11" text-anchor="middle" fill="#557">7</text>
+<text x="74" y="361.79999999999995" font-size="11" text-anchor="middle" fill="#557">8</text>
+<text x="74" y="387.2" font-size="11" text-anchor="middle" fill="#557">9</text>
+<text x="74" y="412.6" font-size="11" text-anchor="middle" fill="#557">10</text>
+<text x="74" y="438.0" font-size="11" text-anchor="middle" fill="#557">11</text>
+<text x="74" y="463.4" font-size="11" text-anchor="middle" fill="#557">12</text>
+<text x="74" y="488.79999999999995" font-size="11" text-anchor="middle" fill="#557">13</text>
+<text x="74" y="514.2" font-size="11" text-anchor="middle" fill="#557">14</text>
+<text x="74" y="539.5999999999999" font-size="11" text-anchor="middle" fill="#557">15</text>
+<text x="74" y="565.0" font-size="11" text-anchor="middle" fill="#557">16</text>
+<text x="74" y="590.4" font-size="11" text-anchor="middle" fill="#557">17</text>
+<text x="74" y="615.8" font-size="11" text-anchor="middle" fill="#557">18</text>
+<text x="74" y="641.2" font-size="11" text-anchor="middle" fill="#557">19</text>
+<text x="74" y="666.5999999999999" font-size="11" text-anchor="middle" fill="#557">20</text>
+<text x="74" y="692.0" font-size="11" text-anchor="middle" fill="#557">21</text>
+<text x="74" y="717.4" font-size="11" text-anchor="middle" fill="#557">22</text>
+<text x="74" y="742.8" font-size="11" text-anchor="middle" fill="#557">23</text>
+<text x="74" y="768.1999999999999" font-size="11" text-anchor="middle" fill="#557">24</text>
+<text x="74" y="793.5999999999999" font-size="11" text-anchor="middle" fill="#557">25</text>
+<text x="74" y="819.0" font-size="11" text-anchor="middle" fill="#557">26</text>
+<text x="74" y="844.4" font-size="11" text-anchor="middle" fill="#557">27</text>
+<text x="74" y="869.8" font-size="11" text-anchor="middle" fill="#557">28</text>
+<text x="74" y="895.1999999999999" font-size="11" text-anchor="middle" fill="#557">29</text>
+<text x="74" y="920.5999999999999" font-size="11" text-anchor="middle" fill="#557">30</text>
 <circle cx="118.0" cy="180.0" r="6" fill="#e9d8a6" stroke="#b89b5e" stroke-width="1.5"/><circle cx="118.0" cy="180.0" r="2.6" fill="#fff"/>
 <circle cx="118.0" cy="205.4" r="6" fill="#e9d8a6" stroke="#b89b5e" stroke-width="1.5"/><circle cx="118.0" cy="205.4" r="2.6" fill="#fff"/>
 <circle cx="118.0" cy="230.8" r="6" fill="#e9d8a6" stroke="#b89b5e" stroke-width="1.5"/><circle cx="118.0" cy="230.8" r="2.6" fill="#fff"/>
@@ -1182,7 +1182,7 @@
 <text x="676.8" y="768.1999999999999" font-size="11" fill="#c00" text-anchor="middle" font-weight="bold">G</text>
 <text x="600.5999999999999" y="488.79999999999995" font-size="12" fill="#c00" font-weight="bold" text-anchor="start">◀ ROW pads 1–8</text>
 <text x="422.79999999999995" y="864.4" font-size="0">.</text>
-<text x="410.09999999999997" y="946.5999999999999" font-size="12" fill="#c00" font-weight="bold" text-anchor="middle">COL pads 1–8 (row y=26) · G (right, next to J3) = GND pad for the plastic-PCB ground</text>
+<text x="410.09999999999997" y="946.5999999999999" font-size="12" fill="#c00" font-weight="bold" text-anchor="middle">COL pads 1–8 (row 27) · G (right, next to J3) = GND pad for the plastic-PCB ground</text>
 <line x1="60" y1="1026" x2="84" y2="1026" stroke="#9aa0a6" stroke-width="5"/><text x="88" y="1030" font-size="11">solder bridge / bare wire</text>
 <line x1="248.0" y1="1026" x2="272.0" y2="1026" stroke="#d62728" stroke-width="5"/><text x="276.0" y="1030" font-size="11">+5V</text>
 <line x1="304.0" y1="1026" x2="328.0" y2="1026" stroke="#222222" stroke-width="5"/><text x="332.0" y="1030" font-size="11">GND</text>
